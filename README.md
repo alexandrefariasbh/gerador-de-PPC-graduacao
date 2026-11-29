@@ -1,6 +1,6 @@
 # Gerador de PPC para Cursos de Graduação
 
-Este é um gerador de Projeto Pedagógico de Curso (PPC) para os cursos de graduação da Universidade Federal de Ciência e Inovação de Minas Gerais (UFCIMG), o antigo CEFET-MG. Nesta primeira versão, ele atende aos cursos de Engenharia.
+Este é um gerador de Projeto Pedagógico de Curso (PPC) para os cursos de graduação da Universidade Federal de Ciência e Inovação de Minas Gerais (UFCIMG), o antigo CEFET-MG. Ele atende a qualquer curso de graduação (engenharias, licenciaturas, bacharelados e cursos de tecnologia): o tipo de curso é informado pelo usuário na identificação ou vem do PPC importado.
 
 A ideia deste gerador é que as coordenações de curso e os Núcleos Docentes Estruturantes produzam PPCs institucionais padronizados, todos no mesmo formato: o modelo da Instrução Normativa DIRGRAD nº 01/2023, com os mesmos quadros, carga horária dentro das normas, disciplinas equalizadas conforme as resoluções do Conselho de Graduação e referências em ABNT. A coordenação preenche o conteúdo, e o documento sai pronto, no padrão institucional.
 
@@ -61,18 +61,28 @@ As alterações são gravadas campo a campo. Duas pessoas editando campos difere
 
 A cópia do `index.html` aberta direto no computador funciona sem login (e sem a edição em equipe).
 
-### Como ativar (feito uma vez, por quem administra o gerador)
 
-A edição em equipe usa o Firebase Realtime Database, do Google, no plano gratuito (Spark), que não pede cartão.
+## Horário das aulas
 
-1. Em https://console.firebase.google.com, crie um projeto (por exemplo, `gerador-ppc-ufcimg`). O Google Analytics pode ficar desligado.
-2. Em **Criação → Realtime Database**, crie o banco no **modo bloqueado**. Na aba **Regras**, apague o conteúdo, cole o do arquivo `firebase-regras.json` deste repositório e clique em **Publicar**.
-3. Em **Authentication → Método de login**, ative o **Google**.
-4. Em **Authentication → Configurações → Domínios autorizados**, adicione `alexandrefariasbh.github.io`.
-5. Em **Configurações do projeto → Seus apps**, adicione um app **Web** (`</>`) e copie o bloco `firebaseConfig`.
-6. No repositório, crie o arquivo `colab.json` a partir de `colab.exemplo.json`, preenchendo com os valores copiados. Confira se o `databaseURL` está lá; ele aparece no topo da página do Realtime Database.
+A etapa **Horário das aulas** monta a proposta de horário período a período, com arrastar e soltar. Quando duas ou mais disciplinas práticas (laboratórios em paralelo, turmas T1, T2…) ficam no mesmo dia e horário, as colunas se alargam para caberem lado a lado, e todas as colunas daquele período ficam com a mesma largura, sem sobreposição.
 
-O `colab.json` não é uma senha: ele só diz ao gerador qual projeto usar. Quem controla o acesso são as regras publicadas no passo 2: só os membros de cada PPC (quem entrou pelo link e não foi removido) leem e alteram o PPC. Em **Authentication → Usuários**, você vê quem já entrou no gerador. Se um dia quiser restringir a um domínio de e-mail, informe-o em `dominios` no `colab.json`. O gerador dos cursos técnicos usa o mesmo projeto do Firebase: basta copiar o mesmo `colab.json` para o repositório dele.
+## Atividades da comissão (no alto de Pendências)
+
+O PPC costuma ser escrito por uma comissão, e cada membro fica com uma parte. No alto da etapa **Pendências** fica o quadro **Atividades da comissão**:
+
+- O **presidente da comissão** atribui atividades aos membros cadastrados na comissão de elaboração, pelo botão **Atribuir atividade** ou pelo link **atribuir ›** ao lado de cada pendência do PPC. A data e a hora da atribuição ficam registradas.
+- Todos veem as atividades de todos, com a contagem de tempo e o atraso em relação ao prazo.
+- O membro clica em **Resolvi** quando termina. A contagem **não para** nesse momento.
+- Quando o presidente clica em **Confirmar resolução**, a atividade sai da contagem, e o tempo registrado é o contado **até o clique do membro**, e não até a confirmação.
+- **Relatório de atividades (PDF):** cabeçalho do PPC, dados do curso e da comissão, totais e as atividades de cada professor, com as datas de atribuição, resolução e confirmação e o tempo de cada uma.
+
+## Área do Relator
+
+No menu lateral, **Área do Relator → Parecer sobre um PPC**. O relator importa o PPC de graduação recebido (PDF ou Word) ou abre o `.json`; o gerador confere o projeto contra as normas e monta um **parecer prévio**, todo editável: identificação (processo, interessado, instância, data e relatores), histórico, situação identificada (com texto sugerido), quadro de análise do mérito (Item, Observação, Situação e Item a alterar, cada linha podendo entrar ou não no parecer) e voto. O botão **Atualizar com a verificação** refaz o quadro sem apagar os itens criados à mão. O parecer sai em PDF, com assinatura dos relatores, e fica gravado no `.json` do projeto. O **PPC comentado** também pode ser aberto dali.
+
+## Marca do gerador no PPC
+
+No fim do PPC gerado, de forma discreta, aparece uma linha pequena informando que o documento foi montado no gerador, com a versão, e um QR code pequeno que leva a https://alexandrefariasbh.github.io/gerador-de-PPC-graduacao/.
 
 ## O que o gerador monta sozinho
 
@@ -113,7 +123,6 @@ O limite de 8.000 caracteres por seção vem do modelo de PPC da IN DIRGRAD nº 
 
 ## Recursos
 
-- **A partir de PPC existente:** em **Novo**, você pode abrir o PPC de Engenharia de Materiais (Campus Nova Suíça, 2022) para se orientar, e editá-lo e adaptá-lo ao seu curso. Ele vem sem nomes de pessoas.
 - **Prévia do PPC:** mostra o documento sendo montado ao lado do formulário, atualizado enquanto você digita.
 - **Normas e documentos:** reúne as Instruções Normativas DIRGRAD nº 01/2023, 02/2023 e 06/2026, as Resoluções CGRAD das disciplinas equalizadas (nº 05, 06, 07, 08, 09 e 14/2022), a Deliberação CGRAD nº 32/22 e os links da legislação.
 - **Gerar documentos:** o PPC completo em PDF ou .docx, no padrão institucional (com cabeçalho, rodapé e a matriz em fluxograma numa folha deitada) ou no **Novo Layout** (proposta de visual moderno); a matriz curricular visual em PDF (folha A3, uma página); e o arquivo do projeto (.json).
@@ -153,6 +162,6 @@ Sugestões, correções e relatos de problemas são bem-vindos. Abra uma *issue*
 
 ## Autoria
 
-Desenvolvido pelo Prof. Alexandre Rodrigues Farias, do Departamento de Eletrônica e Biomédica da UFCIMG. Sugestões e problemas, envie um e-mail para alexandrefarias@cefetmg.br.
+Desenvolvido pelo Prof. Alexandre Rodrigues Farias, do Departamento de Eletrônica e Biomédica, Campus Nova Gameleira, da UFCIMG. Sugestões e problemas, envie um e-mail para alexandrefarias@cefetmg.br.
 
 LinkedIn: https://www.linkedin.com/in/alexandre-rodrigues-farias

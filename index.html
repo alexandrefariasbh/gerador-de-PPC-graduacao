@@ -46,7 +46,7 @@
   def(IP, 'drop', gen(function (n) { var s = this; return (function* () { for (var x of s) { if (n > 0) { n--; continue; } yield x; } })(); }));
 })();
 </script>
-<title>Gerador de PPC para Cursos de Graduação – UFCIMG</title>
+<title>GERADOR DE PROJETO PEDAGÓGICO</title>
 <style>
 :root{--bg:#f4f5f7;--card:#fff;--ink:#1d2433;--mut:#5b6475;--line:#dde1e8;--acc:#1f3a5f;--acc2:#2f5d8a;--err:#b42318;--errbg:#fdecea;--warn:#a15c00;--warnbg:#fff4e0;--ok:#1a7f4b;--okbg:#e7f6ee}
 *{box-sizing:border-box}
@@ -263,10 +263,11 @@ header h1::after{content:"";display:block;width:56px;height:3px;border-radius:3p
 header .hr{display:flex;justify-content:flex-end;align-items:center}
 header .ver{font-size:11.5px;padding:3px 10px}
 header .hrow2{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:9px 24px;background:#f6f8fb;border-top:1px solid var(--line)}
-header .proj{display:flex;align-items:center;gap:10px;flex:1 1 300px;min-width:0}
-header .plbl{font-size:13px;font-weight:600;color:var(--mut);white-space:nowrap}
-header #hdrCurso{font-size:14px;font-weight:700;color:var(--acc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-header #hdrStatus{display:flex;gap:6px;flex:none}
+header .proj{display:flex;align-items:center;gap:12px;flex:1 1 320px;min-width:0}
+header .proj-txt{display:flex;flex-direction:column;justify-content:center;min-width:0;flex:1 1 auto}
+header .plbl{font-size:11.5px;font-weight:600;color:var(--mut);line-height:1.2;white-space:nowrap}
+header #hdrCurso{font-size:14px;font-weight:700;color:var(--acc);line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;word-break:break-word;min-width:0}
+header #hdrStatus{display:flex;gap:6px;flex:none;align-items:center;margin-left:auto;white-space:nowrap}
 header #hdrBtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;flex:0 1 auto!important}
 header button.tb{box-shadow:0 1px 2px rgba(11,31,58,.05)}
 header button.tb:hover{border-color:var(--acc2);color:var(--acc2)}
@@ -353,6 +354,40 @@ table.t.qeixo thead th{background:var(--ceixo,#fafbfc)}
 .t tr.tarok td{background:#f3faf5}
 .t tr.taratraso td{background:#fdf3f2}
 .iss .ir.atr{color:#8a5a00}
+/* raias (swimlanes) de pendências da comissão */
+.rf-wrap{display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
+.rf-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.rf-board{display:grid;grid-template-columns:minmax(320px,1.15fr) minmax(360px,1.35fr);gap:14px;align-items:start}
+@media (max-width:1024px){.rf-board{grid-template-columns:1fr}}
+.rf-pool,.rf-lanes{display:flex;flex-direction:column;gap:10px}
+.rf-sec{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.rf-sec-hd{display:flex;align-items:center;gap:8px;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid #eef0f3}
+.rf-sec-hd b{font-size:13.5px;color:var(--acc);flex:1}
+.rf-item{display:flex;align-items:flex-start;gap:8px;padding:7px 9px;border:1px solid #e2e8f0;border-left:4px solid var(--err);border-radius:8px;background:#fff;margin-top:6px;cursor:grab;transition:box-shadow .15s,border-color .15s,background .15s;user-select:none}
+.rf-item.aviso{border-left-color:#e09a1a}
+.rf-item:hover{border-color:var(--acc2);box-shadow:0 2px 6px rgba(15,27,45,.07)}
+.rf-item.sel{background:#eef7ff;border-color:var(--acc2);box-shadow:0 0 0 2px rgba(15,143,146,.2)}
+.rf-item.dragging{opacity:.45}
+.rf-item.atrib{background:#f8fafc;opacity:.82}
+.rf-item input[type=checkbox]{width:auto;margin-top:3px;cursor:pointer}
+.rf-item-body{flex:1;min-width:0;font-size:12.5px;line-height:1.35}
+.rf-item-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px;font-size:11px;color:var(--mut)}
+.rf-lane{background:#fff;border:1.5px solid var(--line);border-radius:11px;padding:10px 12px;transition:border-color .15s,background .15s,box-shadow .15s}
+.rf-lane.over{border-color:var(--acc2);background:#eef9f9;box-shadow:0 0 0 3px rgba(15,143,146,.18)}
+.rf-lane-hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.rf-avatar{width:28px;height:28px;border-radius:50%;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;flex:none}
+.rf-lane-name{flex:1;min-width:0}
+.rf-lane-name b{font-size:13.5px;color:var(--acc);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rf-lane-name span{font-size:11px;color:var(--mut)}
+.rf-dropzone{min-height:46px;border:1.5px dashed #cbd5e1;border-radius:8px;padding:6px;background:#fafbfd;display:flex;flex-direction:column;gap:6px}
+.rf-lane.over .rf-dropzone{border-color:var(--acc2);background:#e6f6f6}
+.rf-drop-hint{font-size:11.5px;color:var(--mut);text-align:center;padding:8px 4px}
+.rf-task{display:flex;align-items:flex-start;gap:8px;padding:6px 8px;border:1px solid #dde4ed;border-left:3px solid var(--acc2);border-radius:7px;background:#fff;font-size:12px;cursor:grab}
+.rf-task.ok{border-left-color:var(--ok);background:#f3faf5}
+.rf-task.aguarda{border-left-color:#d97706;background:#fffbeb}
+.rf-task.atraso{border-left-color:var(--err);background:#fdf3f2}
+.rf-task-body{flex:1;min-width:0}
+.rf-task-acts{display:flex;gap:4px;flex:none;align-items:center}
 
 .sobre p{margin:0 0 8px;text-align:justify}.sobre ol,.sobre ul{margin:4px 0 8px;padding-left:22px}.sobre li{margin:3px 0}
 </style>
@@ -361,11 +396,11 @@ table.t.qeixo thead th{background:var(--ceixo,#fafbfc)}
 <header>
   <div class="hrow1">
     <div class="hlogo"><div class="lcol"><img id="hdrLogo" alt="UFCIMG"><span class="hcred" id="hdrCred"></span></div></div>
-    <div class="hc"><div class="eyebrow">Diretoria de Graduação</div><h1 id="hdrTitulo">Gerador de Projeto Pedagógico da UFCIMG</h1></div>
+    <div class="hc"><div class="eyebrow">Diretoria de Graduação</div><h1 id="hdrTitulo">GERADOR DE PROJETO PEDAGÓGICO</h1></div>
     <div class="hr"><span class="ver" id="hdrVer"></span></div>
   </div>
   <div class="hrow2">
-    <div class="proj"><span class="plbl">Projeto Pedagógico do Curso de</span><span id="hdrCurso">(curso não informado)</span><span id="hdrStatus"></span><span id="hdrEquipe"></span></div>
+    <div class="proj"><div class="proj-txt"><span class="plbl">Projeto Pedagógico do Curso de</span><span id="hdrCurso">(curso não informado)</span></div><span id="hdrStatus"></span><span id="hdrEquipe"></span></div>
     <span id="hdrBtns"></span>
   </div>
   <input type="file" id="fAbrir" accept=".json,application/json" hidden>
@@ -3794,10 +3829,11 @@ function rodapeLinhas() {
 }
 function vValidar() {
   const res = G.resumoSecoes(ISS), e = ISS.filter(i => i.sev === 'erro').length, w = ISS.length - e;
+  const mem = comissao();
   return `<h2>Pendências e atividades da comissão</h2>` + tarCardHTML() +
-  `<p class="lead">Conferência automática contra a IN DIRGRAD nº 01/2023 e nº 02/2023, a Res. CEPE nº 18/22, a DCN das engenharias (Res. CNE/CES nº 2/2019) e a Res. CNE/CES nº 7/2018 (extensão). <b>Pendências</b> (●) impedem a conformidade; <b>avisos</b> (▲) pedem verificação. Clique em um item para ir ao campo${comissao().length ? '; clique em <b>Atribuir</b> para passá-lo a um membro da comissão' : ''}.</p>
+  `<p class="lead">Conferência automática contra a IN DIRGRAD nº 01/2023 e nº 02/2023, a Res. CEPE nº 18/22, a DCN das engenharias (Res. CNE/CES nº 2/2019) e a Res. CNE/CES nº 7/2018 (extensão). <b>Pendências</b> (●) impedem a conformidade; <b>avisos</b> (▲) pedem verificação.${mem.length ? ' Arraste os itens das seções para a raia de cada membro ou selecione vários e atribua com um clique.' : ''}</p>
   <div class="sum" style="margin-bottom:14px"><div class="kpi ${e ? 'bad' : 'good'}"><div class="l">Pendências</div><div class="v">${e}</div></div><div class="kpi"><div class="l">Avisos</div><div class="v">${w}</div></div></div>` +
-  (res.filter(r => r.issues.length).map(r => `<div class="card"><div class="row"><h3 style="flex:1">${h(r.nome)}</h3><button class="sm" data-step="${passoDe({ sec: r.k })}">Abrir tela</button></div>${issHTML(r.issues, '', true)}</div>`).join('') || '<div class="card empty">Nenhuma pendência.</div>');
+  (mem.length ? tarSwimlanesHTML(res) : (res.filter(r => r.issues.length).map(r => `<div class="card"><div class="row"><h3 style="flex:1">${h(r.nome)}</h3><button class="sm" data-step="${passoDe({ sec: r.k })}">Abrir tela</button></div>${issHTML(r.issues, '', true)}</div>`).join('') || '<div class="card empty">Nenhuma pendência.</div>'));
 }
 function vGerar() {
   const e = ISS.filter(i => i.sev === 'erro').length;
@@ -3963,7 +3999,28 @@ document.addEventListener('change', async ev => {
   }
   if (el.id === 'fAbrir' && el.files[0]) {
     const r = new FileReader();
-    r.onload = () => { try { const o = JSON.parse(r.result); if (!o.meta || o.meta.formato !== 'ppc-grad') throw 0; P = migrate(o); selDisc = null; RASCUNHO = null; sincEq(); touch(true); toast('Projeto aberto.'); } catch (e) { toast('Arquivo inválido: use um projeto salvo por este gerador.'); } };
+    r.onload = () => {
+      try {
+        const o = JSON.parse(r.result);
+        if (!o.meta || o.meta.formato !== 'ppc-grad') throw 0;
+        if (CO.pid) colabSair(true);
+        const ehRelator = MODO_RELATOR || step === 'relator';
+        MODO_RELATOR = false;
+        P = novo(); selDisc = null; RASCUNHO = null; MX.sel = null; TAR_SEL.clear();
+        P = migrate(o); sincEq();
+        ISS = G.validar(P);
+        if (ehRelator) {
+          relPreencherSessao(true);
+          touch(true);
+          go('relator');
+          toast('Projeto anterior fechado. Projeto aberto e parecer atualizado com os dados da sessão.');
+        } else {
+          relPreencherSessao(false);
+          touch(true);
+          toast('Projeto aberto.');
+        }
+      } catch (e) { toast('Arquivo inválido: use um projeto salvo por este gerador.'); }
+    };
     r.readAsText(el.files[0]); el.value = '';
   }
 });
@@ -4354,14 +4411,31 @@ document.addEventListener('click', ev => {
   if (lit && IMP_LINHAS && lit.checked !== (IMP_LINHAS.docx)) {
     try { IMPORTADO = IMPG.importar(IMP_LINHAS.linhas, { docx: IMP_LINHAS.docx, literal: lit.checked }).projeto; } catch (e) { console.error(e); }
   }
+  // Fecha/desconecta o projeto anterior completamente antes de carregar o importado, evitando qualquer sobreposição
+  if (CO.pid) colabSair(true);
+  P = novo(); selDisc = null; RASCUNHO = null; MX.sel = null; TAR_SEL.clear();
+  const ehRelator = MODO_RELATOR || step === 'relator';
+  MODO_RELATOR = false;
   P = migrate(IMPORTADO); IMPORTADO = null; IMP_LINHAS = null; ligarEq();
   // equalizadas sem bibliografia no PPC lido: usa a da Deliberação CGRAD nº 32/22
   let nEqB = 0;
   P.disciplinas.forEach(d => { if (d.caracteristica !== 'Equalizada' || (d.bibBasica && d.bibComp)) return; const q = G.eqBusca(d.nome); if (!q) return; if (!d.bibBasica && q.bibBasica.length) d.bibBasica = q.bibBasica.join('\n'); if (!d.bibComp && q.bibComp.length) d.bibComp = q.bibComp.join('\n'); nEqB++; });
   if (nEqB) setTimeout(() => toast(`${nEqB} disciplina(s) equalizada(s) receberam a bibliografia da Deliberação CGRAD nº 32/22.`), 2600);
   P.disciplinas.forEach(d => { delete d._eqPre; delete d._eqCo; });
-  selDisc = null; RASCUNHO = null; MX.sel = null; modal(''); touch(true); go('validar');
-  toast('PPC importado. Revise as pendências: clique em cada item para ir ao campo.');
+  modal('');
+  ISS = G.validar(P);
+  if (ehRelator) {
+    P.parecer = relNovo();
+    relPreencherSessao(true);
+    touch(true);
+    go('relator');
+    toast('Projeto anterior fechado. PPC importado e parecer prévio gerado automaticamente.');
+  } else {
+    relPreencherSessao(false);
+    touch(true);
+    go('validar');
+    toast('PPC importado. Revise as pendências: clique em cada item para ir ao campo.');
+  }
   // o PPC importado vira um projeto novo na nuvem, sem encostar no que estava aberto antes
   publicarNovo('O PPC importado');
 });
@@ -5668,6 +5742,262 @@ function tarAcao(acao, id) {
   }
 }
 
+
+// ---------- Raias (swimlanes) de pendências por seção e membro da comissão ----------
+const TAR_SEL = new Set(); // índices de ISS selecionados para atribuição em lote
+
+function tarAtribuirLista(indices, membroId) {
+  const mem = membroPor(membroId);
+  if (!mem) { toast('Selecione um membro da comissão.'); return; }
+  const prazoPadrao = new Date(Date.now() + 14 * DIA).toISOString().slice(0, 10);
+  const criador = quemAgora() || nomeMembro(P.presidente) || 'presidente da comissão';
+  let criados = 0, reatribuidos = 0;
+  indices.forEach(idx => {
+    const iss = ISS[idx];
+    if (!iss) return;
+    const existente = (P.tarefas || []).find(t => G.norm(t.titulo) === G.norm(iss.msg) && tarSituacao(t).k !== 'ok');
+    if (existente) {
+      if (existente.para !== mem.id) {
+        existente.para = mem.id;
+        existente.paraNome = mem.nome;
+        reatribuidos++;
+      }
+      return;
+    }
+    P.tarefas.push({
+      id: G.uid(),
+      para: mem.id,
+      paraNome: mem.nome,
+      titulo: iss.msg,
+      descricao: '',
+      passo: passoDe(iss) || '',
+      prazo: prazoPadrao,
+      criadoEm: new Date().toISOString(),
+      criadoPor: criador,
+      resolvidoEm: '',
+      resolvidoPor: '',
+      confirmadoEm: '',
+      confirmadoPor: ''
+    });
+    criados++;
+  });
+  TAR_SEL.clear();
+  if (criados || reatribuidos) {
+    touch(true);
+    const partes = [];
+    if (criados) partes.push(`${criados} item(ns) atribuído(s)`);
+    if (reatribuidos) partes.push(`${reatribuidos} reatribuído(s)`);
+    toast(`${partes.join(' e ')} a ${mem.nome}.`);
+  } else {
+    toast(`Os itens selecionados já estão atribuídos a ${mem.nome}.`);
+    render();
+  }
+}
+
+function tarMoverTarefa(tarefaId, membroId) {
+  const t = (P.tarefas || []).find(x => x.id === tarefaId);
+  const mem = membroPor(membroId);
+  if (!t || !mem || t.para === mem.id) return;
+  t.para = mem.id;
+  t.paraNome = mem.nome;
+  touch(true);
+  toast(`Atividade movida para ${mem.nome}.`);
+}
+
+function tarSwimlanesHTML(res) {
+  const mem = comissao();
+  const ts = P.tarefas || [];
+  // limpar seleções inválidas
+  [...TAR_SEL].forEach(idx => { if (!ISS[idx]) TAR_SEL.delete(idx); });
+  const secoesComItens = res.filter(r => r.issues.length);
+
+  const toolbar = `<div class="rf-toolbar">
+    <div class="row" style="gap:8px">
+      <button class="sm" data-rf="selAll">Selecionar todas as pendências</button>
+      ${TAR_SEL.size ? `<button class="sm ghost" data-rf="selClear">Limpar seleção (${TAR_SEL.size})</button>` : ''}
+    </div>
+    <div class="row" style="gap:6px">
+      <span class="muted" style="font-size:12px">${TAR_SEL.size ? `Atribuir ${TAR_SEL.size} selecionado(s) para:` : 'Arraste um item ou selecione e atribua:'}</span>
+      <select id="rfBulkMem" style="padding:4px 8px;font-size:12.5px">
+        <option value="">escolher membro…</option>
+        ${mem.map(m => `<option value="${m.id}">${h(m.nome)}${m.id === P.presidente ? ' (Presidente)' : ''}</option>`).join('')}
+      </select>
+      <button class="sm pri" data-rf="bulkAssign"${TAR_SEL.size ? '' : ' disabled'}>Atribuir selecionados</button>
+    </div>
+  </div>`;
+
+  const poolHTML = secoesComItens.length
+    ? secoesComItens.map(r => {
+        const cards = r.issues.map(i => {
+          const k = ISS.indexOf(i);
+          const sel = TAR_SEL.has(k);
+          const tarExistente = ts.find(t => G.norm(t.titulo) === G.norm(i.msg) && tarSituacao(t).k !== 'ok');
+          return `<div class="rf-item ${i.sev}${sel ? ' sel' : ''}${tarExistente ? ' atrib' : ''}" draggable="true" data-rf-iss="${k}" title="Arraste para a raia de um membro ou marque para atribuir em lote">
+            <input type="checkbox" data-rf-chk="${k}"${sel ? ' checked' : ''} aria-label="Selecionar item">
+            <div class="rf-item-body">
+              <div><b>${i.sev === 'erro' ? '●' : '▲'}</b> ${h(i.msg)}</div>
+              <div class="rf-item-meta">
+                <a href="#" data-goiss="${k}" title="Ir para o campo">ir para o campo ›</a>
+                ${i.fonte ? `<span>📄 ${h(i.fonte)}</span>` : ''}
+                ${tarExistente ? `<span class="tag" style="background:#e3ebf5;color:var(--acc)">→ ${h(tarExistente.paraNome || nomeMembro(tarExistente.para))}</span>` : ''}
+              </div>
+            </div>
+          </div>`;
+        }).join('');
+        return `<div class="rf-sec">
+          <div class="rf-sec-hd">
+            <b>${h(r.nome)}</b>
+            <span class="cnt ${r.erros ? 'bad' : ''}">${r.issues.length}</span>
+            <button class="sm ghost" data-rf="selSec" data-sec="${h(r.k)}" title="Selecionar todos os itens desta seção">Marcar seção</button>
+            <button class="sm" data-step="${passoDe({ sec: r.k })}">Abrir tela</button>
+          </div>
+          ${cards}
+        </div>`;
+      }).join('')
+    : '<div class="card empty">Nenhuma pendência ou aviso no projeto.</div>';
+
+  const lanesHTML = mem.map(m => {
+    const minhas = ts.filter(t => t.para === m.id).sort((a, b) => {
+      const o = { aberta: 0, aguarda: 1, ok: 2 };
+      return (o[tarSituacao(a).k] - o[tarSituacao(b).k]) || (Date.parse(a.criadoEm) || 0) - (Date.parse(b.criadoEm) || 0);
+    });
+    const ab = minhas.filter(t => tarSituacao(t).k !== 'ok').length;
+    const ok = minhas.length - ab;
+    const tasksHTML = minhas.length
+      ? minhas.map(t => {
+          const s = tarSituacao(t), atraso = tarAtrasada(t), meu = t.para === TAR.quem;
+          const act = s.k === 'ok'
+            ? `<button class="sm ghost" data-tar="reabrir" data-id="${t.id}" title="Reabrir">↺</button>`
+            : s.k === 'aguarda'
+              ? `<button class="sm pri" data-tar="confirmar" data-id="${t.id}" title="Confirmar resolução">Confirmar</button>`
+              : `<button class="sm" data-tar="resolver" data-id="${t.id}">${meu ? 'Resolvi' : 'Resolver'}</button>`;
+          return `<div class="rf-task ${s.k}${atraso ? ' atraso' : ''}" draggable="true" data-rf-tid="${t.id}" title="Arraste para outra raia para transferir">
+            <div class="rf-task-body">
+              <div><b>${h(t.titulo)}</b></div>
+              <div class="rf-item-meta">
+                <span>${s.rot}</span>
+                <span>· ${duracao(s.ms)}</span>
+                ${t.passo ? `<a href="#" data-step="${h(t.passo)}">etapa ›</a>` : ''}
+              </div>
+            </div>
+            <div class="rf-task-acts">
+              ${act}
+              <button class="sm ghost" data-tar="excluir" data-id="${t.id}" title="Remover">✕</button>
+            </div>
+          </div>`;
+        }).join('')
+      : `<div class="rf-drop-hint">Arraste pendências para cá para atribuir a ${h(m.nome)}</div>`;
+    return `<div class="rf-lane" data-rf-lane="${m.id}">
+      <div class="rf-lane-hd">
+        <div class="rf-avatar" style="background:${corPessoa(m.nome)}">${h(iniciais(m.nome))}</div>
+        <div class="rf-lane-name">
+          <b>${h(m.nome)}${m.id === P.presidente ? ' <span class="tag">Presidente</span>' : ''}${m.id === TAR.quem ? ' <span class="tag">você</span>' : ''}</b>
+          <span>${h(m.funcao || 'Membro da comissão')} · ${ab} em andamento, ${ok} concluída(s)</span>
+        </div>
+        ${TAR_SEL.size ? `<button class="sm pri" data-rf="dropSel" data-mem="${m.id}" title="Atribuir os itens marcados a ${h(m.nome)}">+ Soltar (${TAR_SEL.size})</button>` : ''}
+      </div>
+      <div class="rf-dropzone">${tasksHTML}</div>
+    </div>`;
+  }).join('');
+
+  return `<div class="rf-wrap">
+    ${toolbar}
+    <div class="rf-board">
+      <div class="rf-pool">
+        <div class="flabel" style="margin:0">Itens e pendências por seção do projeto</div>
+        ${poolHTML}
+      </div>
+      <div class="rf-lanes">
+        <div class="flabel" style="margin:0">Raias dos membros da comissão (arraste e solte)</div>
+        ${lanesHTML}
+      </div>
+    </div>
+  </div>`;
+}
+
+// Eventos de seleção e arrasta-e-solta das raias da comissão
+let RF_DRAG = null; // { tipo: 'iss', indices: [...] } ou { tipo: 'tid', id: '...' }
+document.addEventListener('dragstart', ev => {
+  const it = ev.target.closest('[data-rf-iss]');
+  if (it) {
+    const idx = +it.dataset.rfIss;
+    const indices = TAR_SEL.has(idx) && TAR_SEL.size > 1 ? [...TAR_SEL] : [idx];
+    RF_DRAG = { tipo: 'iss', indices };
+    it.classList.add('dragging');
+    try { ev.dataTransfer.setData('text/plain', JSON.stringify(RF_DRAG)); ev.dataTransfer.effectAllowed = 'move'; } catch (e) { }
+    return;
+  }
+  const tk = ev.target.closest('[data-rf-tid]');
+  if (tk) {
+    RF_DRAG = { tipo: 'tid', id: tk.dataset.rfTid };
+    tk.classList.add('dragging');
+    try { ev.dataTransfer.setData('text/plain', JSON.stringify(RF_DRAG)); ev.dataTransfer.effectAllowed = 'move'; } catch (e) { }
+  }
+});
+document.addEventListener('dragend', () => {
+  RF_DRAG = null;
+  $$('.dragging').forEach(el => el.classList.remove('dragging'));
+  $$('.rf-lane.over').forEach(el => el.classList.remove('over'));
+});
+document.addEventListener('dragover', ev => {
+  const lane = ev.target.closest('[data-rf-lane]');
+  if (!lane || !RF_DRAG) return;
+  ev.preventDefault();
+  try { ev.dataTransfer.dropEffect = 'move'; } catch (e) { }
+  if (!lane.classList.contains('over')) {
+    $$('.rf-lane.over').forEach(el => el.classList.remove('over'));
+    lane.classList.add('over');
+  }
+});
+document.addEventListener('dragleave', ev => {
+  const lane = ev.target.closest('[data-rf-lane]');
+  if (lane && !lane.contains(ev.relatedTarget)) lane.classList.remove('over');
+});
+document.addEventListener('drop', ev => {
+  const lane = ev.target.closest('[data-rf-lane]');
+  if (!lane) return;
+  ev.preventDefault();
+  lane.classList.remove('over');
+  const memId = lane.dataset.rfLane;
+  let payload = RF_DRAG;
+  if (!payload) { try { payload = JSON.parse(ev.dataTransfer.getData('text/plain')); } catch (e) { } }
+  RF_DRAG = null;
+  if (!payload || !memId) return;
+  if (payload.tipo === 'iss') tarAtribuirLista(payload.indices || [], memId);
+  else if (payload.tipo === 'tid') tarMoverTarefa(payload.id, memId);
+});
+document.addEventListener('change', ev => {
+  const chk = ev.target.closest('[data-rf-chk]');
+  if (!chk) return;
+  const idx = +chk.dataset.rfChk;
+  if (chk.checked) TAR_SEL.add(idx); else TAR_SEL.delete(idx);
+  render();
+});
+document.addEventListener('click', ev => {
+  const btn = ev.target.closest('[data-rf]');
+  if (!btn) return;
+  ev.preventDefault();
+  const act = btn.dataset.rf;
+  if (act === 'selAll') { ISS.forEach((_, idx) => TAR_SEL.add(idx)); render(); return; }
+  if (act === 'selClear') { TAR_SEL.clear(); render(); return; }
+  if (act === 'selSec') {
+    const sec = btn.dataset.sec;
+    ISS.forEach((it, idx) => { if (it.sec === sec) TAR_SEL.add(idx); });
+    render(); return;
+  }
+  if (act === 'bulkAssign') {
+    const selEl = $('#rfBulkMem');
+    const memId = selEl ? selEl.value : '';
+    if (!memId) { toast('Escolha um membro da comissão na lista ao lado.'); return; }
+    tarAtribuirLista([...TAR_SEL], memId);
+    return;
+  }
+  if (act === 'dropSel') {
+    tarAtribuirLista([...TAR_SEL], btn.dataset.mem);
+    return;
+  }
+});
+
 // ---------- relatório em PDF ----------
 function tarRelatorioHTML() {
   const I = P.id, mem = comissao(), ts = (P.tarefas || []).slice();
@@ -5729,10 +6059,35 @@ function tarRelatorio() {
 // ---------- Área do Relator: parecer sobre um PPC de graduação importado ----------
 // O relator importa o PPC (PDF, Word ou .json), o gerador confere contra as normas e monta um parecer prévio,
 // todo editável, no formato: identificação, histórico, situação identificada, análise (quadro), conclusão e voto.
+let MODO_RELATOR = false;
 function relNovo() {
-  return { relatores: [{ nome: '', funcao: 'Relator(a)' }], processo: '', interessado: '', instancia: 'Colegiado do Curso / Diretoria de Graduação', data: new Date().toISOString().slice(0, 10), historico: '', situacao: '', itens: [], voto: 'favoravel', votoTexto: '', obsFinal: '' };
+  const relNome = (typeof quemAgora === 'function' && quemAgora()) || (typeof CO !== 'undefined' && CO.user && CO.user.nome) || '';
+  const cursoNome = (P && P.id && P.id.curso) ? `Coordenação do Curso de ${P.id.curso}` : '';
+  return { relatores: [{ nome: relNome, funcao: 'Relator(a)' }], processo: '', interessado: cursoNome, instancia: 'Colegiado do Curso / Diretoria de Graduação', data: new Date().toISOString().slice(0, 10), historico: '', situacao: '', itens: [], voto: 'favoravel', votoTexto: '', obsFinal: '' };
 }
-const REL = () => { if (!P.parecer || typeof P.parecer !== 'object') P.parecer = relNovo(); const r = P.parecer; ['relatores', 'itens'].forEach(k => { if (!Array.isArray(r[k])) r[k] = []; }); return r; };
+function relPreencherSessao(forcarParecer) {
+  if (!P.parecer || typeof P.parecer !== 'object') P.parecer = relNovo();
+  const r = P.parecer;
+  ['relatores', 'itens'].forEach(k => { if (!Array.isArray(r[k])) r[k] = []; });
+  if (!r.relatores.length) r.relatores.push({ nome: '', funcao: 'Relator(a)' });
+  const relNome = (typeof quemAgora === 'function' && quemAgora()) || (typeof CO !== 'undefined' && CO.user && CO.user.nome) || '';
+  if (relNome && !r.relatores[0].nome.trim()) r.relatores[0].nome = relNome;
+  if (!r.data) r.data = new Date().toISOString().slice(0, 10);
+  if (!r.instancia.trim()) r.instancia = 'Colegiado do Curso / Diretoria de Graduação';
+  if (!r.interessado.trim() && P.id && P.id.curso) r.interessado = `Coordenação do Curso de ${P.id.curso}`;
+  const temPPC = !!(P.id && (P.id.curso || (P.disciplinas && P.disciplinas.length)));
+  if (temPPC) {
+    if (!r.historico.trim()) {
+      const tipoTxt = P.id.tipo === 'reestruturacao' ? 'reestruturação' : 'implantação';
+      const campusTxt = P.id.campus ? `, Campus ${P.id.campus}` : '';
+      r.historico = `Submete-se à apreciação o Projeto Pedagógico do Curso de ${P.id.curso || '(curso não informado)'}${campusTxt}, referente à proposta de ${tipoTxt}${P.id.versao ? ' (versão ' + P.id.versao + ')' : ''}, instruído conforme a Instrução Normativa DIRGRAD nº 01/2023.`;
+    }
+    if (forcarParecer || !r.itens.length) relAtualizar(true);
+    if (!r.situacao.trim()) r.situacao = relSugereSituacao();
+  }
+  return r;
+}
+const REL = () => relPreencherSessao(false);
 const REL_VOTOS = [['favoravel', 'Favorável à aprovação'], ['ressalvas', 'Favorável à aprovação, com as alterações indicadas'], ['diligencia', 'Retorno à comissão para as alterações indicadas (diligência)'], ['desfavoravel', 'Desfavorável à aprovação']];
 function relSugereSituacao() {
   const I = P.id, C = G.calc(P), e = ISS.filter(i => i.sev === 'erro'), w = ISS.length - e.length;
@@ -5740,14 +6095,14 @@ function relSugereSituacao() {
   return `Trata-se do Projeto Pedagógico do Curso de ${I.curso || '(curso não informado)'}${I.campus ? ', Campus ' + I.campus : ''}, ${I.tipo === 'reestruturacao' ? 'em reestruturação' : 'para implantação'}, com ${P.disciplinas.filter(d => d.nome).length} disciplinas distribuídas em ${C.nP} períodos. A conferência automática com as normas institucionais e nacionais apontou ${e.length} pendência(s) e ${w} aviso(s)${sec.length ? ', concentrados em: ' + sec.join('; ') : ''}. A análise do mérito segue no quadro abaixo.`;
 }
 function relAtualizar(manter) {
-  const r = REL(), velhos = manter ? r.itens.filter(x => x.manual) : [];
+  const r = P.parecer || (P.parecer = relNovo()), velhos = manter ? (r.itens || []).filter(x => x.manual) : [];
   const auto = [];
   G.resumoSecoes(ISS).filter(s => s.issues.length).forEach(s => s.issues.forEach(i => auto.push({ id: G.uid(), incl: i.sev === 'erro', grupo: s.nome, item: s.nome, obs: i.msg, sit: i.sev === 'erro' ? 'Não atende' : 'Verificar', alterar: '', manual: false })));
   r.itens = auto.concat(velhos);
   if (!r.situacao.trim()) r.situacao = relSugereSituacao();
 }
 function vRelator() {
-  const r = REL(), I = P.id, temPPC = !!(I.curso || P.disciplinas.length);
+  const r = relPreencherSessao(false), I = P.id, temPPC = !!(I.curso || P.disciplinas.length);
   const nE = ISS.filter(i => i.sev === 'erro').length;
   const txt = (k, rot, ph, rows) => `<label class="f"><span>${rot}</span><textarea data-rel="${k}" rows="${rows || 3}" placeholder="${h(ph || '')}">${h(r[k] || '')}</textarea></label>`;
   const lin = (it, i) => `<tr class="${it.incl ? '' : 'relfora'}">
@@ -5826,8 +6181,8 @@ document.addEventListener('change', ev => {
 document.addEventListener('click', ev => {
   const b = ev.target.closest && ev.target.closest('[data-relact]'); if (!b) return;
   ev.preventDefault(); const a = b.dataset.relact, i = +b.dataset.i, r = REL();
-  if (a === 'importar') return $('#fImportar').click();
-  if (a === 'abrir') return $('#fAbrir').click();
+  if (a === 'importar') return trocarProjeto(() => { MODO_RELATOR = true; $('#fImportar').click(); }, 'importar um PPC para parecer');
+  if (a === 'abrir') return trocarProjeto(() => { MODO_RELATOR = true; $('#fAbrir').click(); }, 'abrir um projeto para parecer');
   if (a === 'comentado') return window.PPC_COMENTADO_ABRIR && PPC_COMENTADO_ABRIR();
   if (a === 'addr') r.relatores.push({ nome: '', funcao: 'Relator(a)' });
   if (a === 'delr') r.relatores.splice(i, 1);
@@ -5874,7 +6229,7 @@ render();
   header .hrow2{display:flex!important;flex-wrap:wrap;gap:6px 8px;padding:6px 10px!important}
   header .proj{flex:1 1 calc(100% - 52px);min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   header .plbl{display:none}
-  #hdrCurso{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+  #hdrCurso{max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;line-height:1.25;font-size:13.5px}
   #hdrStatus .pill{font-size:11px;padding:1px 7px}
   #hdrBtns{flex:1 0 100%!important;width:100%!important;display:flex!important;justify-content:space-between!important;gap:4px!important;flex-wrap:nowrap!important}
   #hdrBtns button{flex:1 1 0;min-width:0;padding:8px 0!important;justify-content:center}

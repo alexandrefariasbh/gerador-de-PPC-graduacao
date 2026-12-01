@@ -348,6 +348,16 @@ table.t.qeixo thead th{background:var(--ceixo,#fafbfc)}
 .hcelin .hcard{margin:0;flex:1 1 0;display:flex;flex-direction:column;justify-content:center}
 .hpool .hcelin{display:flex;flex-direction:row;gap:3px;align-items:stretch}
 .hcelin .hcard{flex:1 1 0;min-width:0}
+/* empilhamento de subturmas praticas */
+.hcelin.hstack2{display:flex;flex-direction:column;gap:2px}
+.hcelin.hstack2 .hcard{flex:1 1 0;min-height:0}
+.hcelin.hstack3{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2px}
+.hcelin.hstack3 .hcard:first-child{grid-column:1;grid-row:1}
+.hcelin.hstack3 .hcard:nth-child(2){grid-column:1;grid-row:2}
+.hcelin.hstack3 .hcard:nth-child(3){grid-column:2;grid-row:1 / span 2}
+.hcelin.hstack4{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2px}
+.hcelin.hstack4 .hcard{flex:none}
+.hcel.hstack{height:auto;min-height:104px}
 .hcard.sel{outline:2px solid var(--acc2);outline-offset:1px;box-shadow:0 0 0 3px rgba(19,165,168,.18)}
 /* atividades da comissão */
 .tarcard{border-left:5px solid var(--acc2)}
@@ -482,6 +492,7 @@ window.PPCG_QR = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKQAAACkCAAAAAA8
     ['justificativa', '2 JUSTIFICATIVA DA OFERTA DO CURSO', 'g2', true],
     ['principios', '3 PRINCÍPIOS NORTEADORES DO PROJETO', 'g3', true],
     ['perfil', '4.1 Perfil do egresso', 'g41', true],
+    ['atribuicoesProfissionais', '4.1.1 Atribuições profissionais do egresso', '', true],
     ['objetivos', '4.2 Objetivos do curso', 'g42', true],
     ['metodologia', '4.3 Metodologia de ensino', 'g43', true],
     ['ensinoPesqExt', '4.3.1 Implantação e integração das atividades de ensino, pesquisa e extensão', '', true],
@@ -1531,6 +1542,19 @@ async function lerXlsx(buf) {
       corpo.push(para('Competências a serem desenvolvidas pelo egresso:', { spacing: [120, 60] }));
       corpo.push(table([[{ t: 'Código', ...tH }, { t: 'Competência', ...tH }], ...comps.map(c => [{ t: c.cod, align: 'center', bold: true }, c.texto])], [1100, U - 1100], { header: 1, size: 10 }));
     }
+    // Atribuicoes profissionais do egresso (CONFEA/CBO)
+    if (String(p.textos.atribuicoesProfissionais || '').trim()) {
+      corpo.push(sec('4.1.1 Atribuições profissionais do egresso', 3));
+      const atribLinhas = String(p.textos.atribuicoesProfissionais).split(/[\n;]/).map(l => l.trim()).filter(Boolean);
+      if (atribLinhas.length > 1) {
+        corpo.push(table(atribLinhas.map((linha, i) => [
+          { t: (i + 1) + '.', align: 'center', bold: true, size: 10 },
+          { t: linha, size: 10 }
+        ]), [700, U - 700], { noBorders: false, size: 10 }));
+      } else {
+        corpo.push(...tx('atribuicoesProfissionais'));
+      }
+    }
     S('objetivos', 2); corpo.push(...tx('objetivos'));
     S('metodologia', 2); corpo.push(...tx('metodologia'));
     S('ensinoPesqExt', 3); corpo.push(...tx('ensinoPesqExt'));
@@ -1790,6 +1814,26 @@ async function lerXlsx(buf) {
       ['Tempo para Integralização Curricular (Duração do Curso)', `Previsto: ${I.integPrev || '__'} semestres\nMáximo: ${I.integMax || '__'} semestres`],
       ...(reest ? [['Ato Autorizativo de Criação do Curso', I.atoCriacao], ['Ato autorizativo de funcionamento', I.atoFunc], ['Código e-MEC', I.codEmec], ['Ato regulatório de reconhecimento do curso', I.atoReconh], ['Ato regulatório de renovação de reconhecimento do curso', I.atoRenov], ['Conceito Preliminar do Curso (CPC)', I.cpc], ['Nota do Enade', I.enade]] : [])
     ].map(([a, b]) => [{ t: TEMA ? a.toUpperCase() : a, bold: true, size: TEMA ? 8 : 11, color: TEMA ? MUT : undefined }, { t: b || '', size: TEMA ? 10.5 : 11 }]), [3500, U - 3500], { size: 11 }));
+    // QR code na ficha de identificacao — rodape profissional estilo receituario
+    {
+      const qrFicha = (typeof root !== 'undefined' && root.PPCG_QR) ? figAdd(root.PPCG_QR) : null;
+      const LINK_GERADOR_FICHA = 'https://alexandrefariasbh.github.io/gerador-de-PPC-graduacao/';
+      const verFicha = (root && root.PPCG_VERSAO) ? root.PPCG_VERSAO : ((p.meta && p.meta.versaoGerador) ? p.meta.versaoGerador : '');
+      const linha1Txt = 'Este Projeto Pedagogico de Curso foi elaborado com o auxilio do Gerador de PPC da Graduacao' + (verFicha ? ' v' + verFicha : '') + '.';
+      const linha2Txt = 'Acesse o gerador pelo QR Code ao lado ou em: ' + LINK_GERADOR_FICHA;
+      const linha3Txt = 'O conteudo deste documento e de responsabilidade exclusiva da instituicao emissora.';
+      const txtFicha = run(linha1Txt, { size: 7, color: '5A6473' }) + run(linha2Txt, { size: 7, color: '5A6473' }) + run(linha3Txt, { size: 7, color: '9AA4B2', italic: true });
+      B.push(para('', { spacing: [240, 0] }));
+      if (qrFicha) {
+        const ladoFicha = Math.round(1.5 * 360000);
+        B.push(table([[
+          { xml: para(txtFicha, { style: 'Tabela', align: 'left', spacing: [0, 0] }), valign: 'center' },
+          { xml: para(imagemXml(ladoFicha, ladoFicha, qrFicha.rid), { style: 'Tabela', align: 'center', spacing: [0, 0] }), valign: 'center' }
+        ]], [7500, 1570], { noBorders: true, noAfter: true }));
+      } else {
+        B.push(para(txtFicha, { align: 'left', spacing: [0, 0] }));
+      }
+    }
     B.push(pageBreak(), TEMA ? para(run('ÍNDICE', { bold: true, size: 9, color: ACC, spc: 60 }), { align: 'left', spacing: [0, 60] }) + para(run('Sumário', { size: 24, color: DEEP, font: 'Calibri Light' }), { align: 'left', spacing: [0, 360] }) : para(run('SUMÁRIO', { bold: true }), { align: 'center', spacing: [0, 240] }));
     const tocEntries = heads.map(([t, l]) => para(t, { style: 'Sumrio' + Math.min(l, 3) }));
     if (tocEntries.length) {
@@ -3119,6 +3163,7 @@ const STEPS = [
   ['ch', 'Atividades e carga horária', ['ch']],
   ['pessoal', 'Pessoal docente e NDE', ['pessoal']],
   ['infra', 'Infraestrutura', null],
+  ['atribuic', 'Atribuições profissionais', null],
   ['validar', 'Atribuições', null],
   ['gerar', 'Gerar documentos', null]
 ];
@@ -3234,7 +3279,7 @@ function render() {
   if (!EXTRAS.includes(step) && !STEPS.some(x => x[0] === step)) step = 'ident';
   ISS = G.validar(P);
   renderNav();
-  const f = { ident: vIdent, textos: vTextos, comp: vComp, eixos: vEixos, disc: vDisc, matriz: vMatriz, horario: vHorario, ch: vCH, pessoal: vPessoal, infra: vInfra, validar: vValidar, gerar: vGerar, normas: vNormas, sobre: vSobre, tutorial: vTutorial, relator: vRelator }[step];
+  const f = { ident: vIdent, textos: vTextos, comp: vComp, eixos: vEixos, disc: vDisc, matriz: vMatriz, horario: vHorario, ch: vCH, pessoal: vPessoal, infra: vInfra, atribuic: vAtribuic, validar: vValidar, gerar: vGerar, normas: vNormas, sobre: vSobre, tutorial: vTutorial, relator: vRelator }[step];
   // a lista lateral de disciplinas guarda a posição da rolagem: redesenhar não devolve o usuário ao topo
   const _dl = $('#dlist'), _top = _dl ? _dl.scrollTop : 0;
   $('#main').innerHTML = (RASCUNHO && !CO.pid ? `<div class="rasc"><span>Há um rascunho salvo neste navegador${RASCUNHO.id.curso ? ': <b>' + h(RASCUNHO.id.curso) + '</b>' : ''}.</span><button class="sm" data-rasc="abrir">Continuar rascunho</button><button class="sm ghost" data-rasc="descartar">Descartar</button></div>` : '') + f();
@@ -3834,6 +3879,16 @@ function rodapeLinhas() {
     `${I.sigla ? I.sigla + ' – ' : ''}${instTit}${campusTxt ? ' – ' + campusTxt : ''}`,
     I.endereco || ''
   ].filter(x => String(x).trim());
+}
+function vAtribuic() {
+  if (!P.textos) P.textos = {};
+  const val = P.textos.atribuicoesProfissionais || '';
+  return `<div class="card">
+    <h2>Atribuições profissionais do egresso</h2>
+    <p class="g">Descreva as atribuições profissionais do egresso, ou seja, as funções, atividades e tarefas que o profissional formado está habilitado a exercer, em conformidade com o Conselho Federal de Engenharia e Agronomia (CONFEA) e com a Classificação Brasileira de Ocupações (CBO). As atribuições devem ser redigidas em orações iniciadas por verbos no infinitivo (p. ex.: projetar, especificar, executar, fiscalizar, coordenar, supervisionar).</p>
+    <label class="flabel">Atribuições profissionais <span class="muted">(verbos no infinitivo, uma por linha ou separadas por ponto e vírgula)</span></label>
+    <textarea rows="10" oninput="P.textos.atribuicoesProfissionais=this.value;touch()" placeholder="Ex: Projetar e supervisionar obras e serviços técnicos;&#10;Realizar estudos, projetos, análises e ensaios;&#10;Efetuar vistorias, perícias e avaliações;&#10;Exercer ensino, pesquisa e divulgação técnica e científica;&#10;Exercer cargo e função técnica;&#10;Emitir títulos, pareceres e laudos técnicos.">${h(val)}</textarea>
+  </div>`;
 }
 function vValidar() {
   const res = G.resumoSecoes(ISS), e = ISS.filter(i => i.sev === 'erro').length, w = ISS.length - e;
@@ -5263,16 +5318,33 @@ function horCartao(x, k, num) {
   </div>`;
 }
 function horGradeHTML(periodo, num) {
+  // detecta se uma celula tem apenas subturmas praticas da mesma disciplina
+  function celSubturmasPraticas(itens) {
+    if (itens.length < 2) return false;
+    const ids = new Set(itens.map(x => x.id));
+    if (ids.size !== 1) return false; // disciplinas diferentes
+    const disc = P.disciplinas.find(d => d.id === [...ids][0]);
+    return disc && disc.pratica && itens.every(x => x.t);
+  }
+  function stackClass(itens) {
+    if (!celSubturmasPraticas(itens)) return '';
+    if (itens.length === 2) return ' hstack2';
+    if (itens.length === 3) return ' hstack3';
+    if (itens.length >= 4) return ' hstack4';
+    return '';
+  }
   const linhas = HOR_SLOTS.map((s, si) => {
     const cels = HOR_DIAS.map((_, di) => {
       const k = horChave(periodo, di, si), itens = horCel(k);
       const rep = itens.length > 1 && new Set(itens.map(x => x.id + '|' + (x.t || ''))).size < itens.length;
-      return `<td class="hcel${s.opt ? ' hopt' : ''}${rep ? ' hconf' : itens.length > 1 ? ' hmulti' : ''}" data-hdrop="${k}"${itens.length > 1 ? ` title="${itens.length} disciplinas no mesmo horário: turmas diferentes da classe, em laboratórios diferentes"` : ''}><div class="hcelin">${itens.map(x => horCartao(x, k, num)).join('')}</div></td>`;
+      const sc = stackClass(itens);
+      const isStack = !!sc;
+      return `<td class="hcel${s.opt ? ' hopt' : ''}${rep ? ' hconf' : itens.length > 1 && !isStack ? ' hmulti' : ''}${isStack ? ' hstack' : ''}" data-hdrop="${k}"${itens.length > 1 && !isStack ? ` title="${itens.length} disciplinas no mesmo horario: turmas diferentes da classe, em laboratorios diferentes"` : isStack ? ` title="Subturmas de laboratorio empilhadas (${itens.length} subturmas)"` : ''}><div class="hcelin${sc}">${itens.map(x => horCartao(x, k, num)).join('')}</div></td>`;
     }).join('');
     return `<tr><th class="hhora${s.opt ? ' hopt' : ''}">${s.ini}<br>${s.fim}${s.opt ? '<br><span class="hopttag">optativas</span>' : ''}</th>${cels}</tr>`;
   }).join('');
   let maxN = 1; HOR_SLOTS.forEach((_, si) => HOR_DIAS.forEach((_, di) => { maxN = Math.max(maxN, horCel(horChave(periodo, di, si)).length); }));
-  return `<div class="rolax"><table class="t hgrade" style="min-width:${86 + HOR_DIAS.length * Math.max(166, maxN * 158)}px"><thead><tr><th style="width:86px">Horário</th>${HOR_DIAS.map(d => `<th>${d}</th>`).join('')}</tr></thead><tbody>${linhas}</tbody></table></div>`;
+  return `<div class="rolax"><table class="t hgrade" style="min-width:${86 + HOR_DIAS.length * Math.max(166, maxN * 158)}px"><thead><tr><th style="width:86px">Horario</th>${HOR_DIAS.map(d => `<th>${d}</th>`).join('')}</tr></thead><tbody>${linhas}</tbody></table></div>`;
 }
 function horPendentesHTML(periodo, num) {
   const ds = P.disciplinas.filter(d => +d.periodo === periodo && d.nome);

@@ -358,6 +358,7 @@ table.t.qeixo thead th{background:var(--ceixo,#fafbfc)}
 .hcelin.hstack4{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2px}
 .hcelin.hstack4 .hcard{flex:none}
 .hcel.hstack{height:auto;min-height:104px}
+.htur{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;margin-top:6px}.htur select{width:auto;padding:1px 4px}
 .hcard.sel{outline:2px solid var(--acc2);outline-offset:1px;box-shadow:0 0 0 3px rgba(19,165,168,.18)}
 /* atividades da comissão */
 .tarcard{border-left:5px solid var(--acc2)}
@@ -3164,7 +3165,7 @@ const STEPS = [
   ['pessoal', 'Pessoal docente e NDE', ['pessoal']],
   ['infra', 'Infraestrutura', null],
   ['atribuic', 'Atribuições profissionais', null],
-  ['validar', 'Atribuições', null],
+  ['validar', 'Atribuições dos Membros', null],
   ['gerar', 'Gerar documentos', null]
 ];
 const EXTRAS = ['normas', 'sobre', 'tutorial', 'relator'];
@@ -3806,6 +3807,7 @@ document.addEventListener('change', ev => {
   if (el.hasAttribute && el.hasAttribute('data-tarq')) { TAR.quem = el.value; try { localStorage.setItem('ppcg-eu', TAR.quem); } catch (e) { } render(); return; }
   if (el.hasAttribute && el.hasAttribute('data-tarpres')) { P.presidente = el.value; touch(true); return; }
   if (el.dataset.distp) { P.dist[el.dataset.distp] = el.value; touch(); mxAtualiza(); return; }
+  if (el.dataset.hturqt) { const d = P.disciplinas.find(x => x.id === el.dataset.hturqt); if (d) { d.turmas = +el.value; touch(true); } return; }
 });
 document.addEventListener('input', ev => {
   const el = ev.target;
@@ -5324,7 +5326,7 @@ function horGradeHTML(periodo, num) {
     const ids = new Set(itens.map(x => x.id));
     if (ids.size !== 1) return false; // disciplinas diferentes
     const disc = P.disciplinas.find(d => d.id === [...ids][0]);
-    return disc && disc.pratica && itens.every(x => x.t);
+    return disc && horPratica(disc) && itens.every(x => x.t);
   }
   function stackClass(itens) {
     if (!celSubturmasPraticas(itens)) return '';
@@ -5357,7 +5359,8 @@ function horPendentesHTML(periodo, num) {
   if (!faltam.length && !sobra.length) return resumo + `<p class="g" style="margin:6px 0 0;color:var(--ok)">✓ Todas as disciplinas deste período estão distribuídas.</p>`;
   return resumo + `${faltam.length ? `<div class="flabel" style="margin-top:8px">A distribuir <span class="muted" style="font-weight:400">arraste para a grade; some daqui quando estiver toda distribuída</span></div>
     <div class="hpool" data-hdrop="">${faltam.map(x => `<span class="hitem">${horCartao({ id: x.d.id, t: '' }, '', num)}<span class="hfalta">faltam ${x.prev - x.feito} de ${x.prev}</span></span>`).join('')}</div>` : ''}
-    ${sobra.length ? `<p class="g" style="margin:8px 0 0;color:var(--err)">Aulas a mais do que a carga horária prevê: ${sobra.map(x => `${h(x.d.nome)} (${x.feito} de ${x.prev})`).join('; ')}.</p>` : ''}`;
+    ${sobra.length ? `<p class="g" style="margin:8px 0 0;color:var(--err)">Aulas a mais do que a carga horária prevê: ${sobra.map(x => `${h(x.d.nome)} (${x.feito} de ${x.prev})`).join('; ')}.</p>` : ''}
+    ${(() => { const pr = ds.filter(d => horPratica(d)); return pr.length ? `<div class="htur"><span class="muted">Turmas das aulas práticas:</span> ${pr.map(d => `<label>${h(d.nome)} <select data-hturqt="${d.id}">${[1, 2, 3, 4].map(n => `<option${(+d.turmas || 1) === n ? ' selected' : ''}>${n}</option>`).join('')}</select></label>`).join('')}</div>` : ''; })()}`;
 }
 function vHorario() {
   const C = G.calc(P), num = G.numeracao(P);

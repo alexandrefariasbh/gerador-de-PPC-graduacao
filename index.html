@@ -3142,13 +3142,20 @@ const STEPS = [
   ['validar', 'Atribuições', null],
   ['gerar', 'Gerar documentos', null]
 ];
-const EXTRAS = ['normas', 'sobre', 'tutorial', 'relator'];
+const EXTRAS = ['normas', 'sobre', 'tutorial', 'relator', 'a_painel', 'a_equipe', 'a_projeto', 'a_relatorio', 'a_comparar', 'sobre_relatoria'];
 function header() {
   $('#hdrCred').innerHTML = `${h(AUTOR.nome)} · <a href="${h(AUTOR.linkedin)}" target="_blank" rel="noopener">LinkedIn</a>`;
   $('#hdrVer').textContent = 'v' + VERSAO + (VERSAO_TAG ? ' ' + VERSAO_TAG : ''); $('#hdrVer').title = `Versão ${VERSAO}${VERSAO_TAG ? ' ' + VERSAO_TAG : ''} de ${VERSAO_DATA}.`;
   if (window.PPC_LOGO && !$('#hdrLogo').src) $('#hdrLogo').src = PPC_LOGO.dataURL;
-  $('#hdrBtns').innerHTML = [['bNovo', 'Novo', 'Começar um PPC em branco ou a partir do PPC existente', IC.novo], ['bAbrir', 'Abrir', 'Abre um projeto salvo no seu computador', IC.abrir], ['bSalvar', 'Salvar', 'Guarda o projeto num arquivo no seu computador', IC.salvar], ['bImportar', 'Importar PPC', 'Ler um PPC de graduação pronto (PDF ou Word) e usá-lo como base', IC.importar || IC.abrir], ['bComent', 'PPC comentado', 'Mostra o PPC gerado aqui, em PDF, com as pendências destacadas em amarelo e comentadas no próprio documento', IC.validar || IC.prev], ['bEquipe', 'Equipe', 'Trabalhar no mesmo PPC com outros professores, ao mesmo tempo', IC.equipe], ['bShare', 'Compartilhar o gerador de PPC', 'Copiar o link do gerador para enviar a colegas', IC.share]]
-    .map(([id, t, tt, ic]) => `<button class="tb${id === 'bNovo' ? ' pri' : ''}" id="${id}" title="${tt}">${ic}<span>${t}</span></button>`).join('');
+  if (MODE === 'analise' && window.ANALISE_HDR) {
+    $('#hdrBtns').innerHTML = ANALISE_HDR();
+    if (window.ANALISE_TITULO) ANALISE_TITULO();
+  } else {
+    const extraBtn = window.ANALISE_BTN_EXTRA ? ANALISE_BTN_EXTRA() : '';
+    $('#hdrBtns').innerHTML = [['bNovo', 'Novo', 'Começar um PPC em branco ou a partir do PPC existente', IC.novo], ['bAbrir', 'Abrir', 'Abre um projeto salvo no seu computador', IC.abrir], ['bSalvar', 'Salvar', 'Guarda o projeto num arquivo no seu computador', IC.salvar], ['bImportar', 'Importar PPC', 'Ler um PPC de graduação pronto (PDF ou Word) e usá-lo como base', IC.importar || IC.abrir], ['bComent', 'PPC comentado', 'Mostra o PPC gerado aqui, em PDF, com as pendências destacadas em amarelo e comentadas no próprio documento', IC.validar || IC.prev], ['bEquipe', 'Equipe', 'Trabalhar no mesmo PPC com outros professores, ao mesmo tempo', IC.equipe], ['bShare', 'Compartilhar o gerador de PPC', 'Copiar o link do gerador para enviar a colegas', IC.share]]
+      .map(([id, t, tt, ic]) => `<button class="tb${id === 'bNovo' ? ' pri' : ''}" id="${id}" title="${tt}">${ic}<span>${t}</span></button>`).join('') + extraBtn;
+    if (window.ANALISE_TITULO) ANALISE_TITULO();
+  }
 }
 function revalidate() {
   ISS = G.validar(P);
@@ -3208,7 +3215,27 @@ function issHTML(list, sec, atribuir) {
   }).join('') + '</ul>';
 }
 const PASSO_SEC = {}; STEPS.forEach(([k, , secs]) => { if (secs && secs.length) PASSO_SEC[k] = secs[0]; });
+function _renderNavAnalise() {
+  const SA = window.STEPS_A || [];
+  const r = typeof anResumo === 'function' ? anResumo() : { pendencias: 0, ajustes: 0 };
+  const topoExtra = window.NAV_TOPO_ANALISE ? NAV_TOPO_ANALISE() : '';
+  $('#nav').innerHTML = topoExtra +
+    '<div class="ngrp">Relatoria</div>' +
+    SA.map(([k, nome]) => {
+      let badge = '';
+      if (k === 'a_projeto' || k === 'a_relatorio') {
+        if (r.pendencias) badge = `<span class="b e">${r.pendencias}</span>`;
+        else if (r.ajustes) badge = `<span class="b w">${r.ajustes}</span>`;
+      }
+      return `<a data-step="${k}" class="${step === k ? 'on' : ''}"><span class="nt">${nome}</span>${badge}</a>`;
+    }).join('') +
+    '<div class="ngrp">Recursos</div>' +
+    `<a data-step="sobre_relatoria" class="${step === 'sobre_relatoria' ? 'on' : ''}"><span class="nt">Sobre a Relatoria</span></a>` +
+    `<div class="note">Área restrita aos relatores da Diretoria de Graduação. Os dados ficam no Firebase (<code>relatorias-grad</code>), separados do PPC.</div>`;
+}
+
 function renderNav() {
+  if (MODE === 'analise') { _renderNavAnalise(); return; }
   const com = STEPS.filter(x => x[2] && !(x[0] === 'comp' && P.id.tipoCurso !== 'engenharia'));
   const okN = com.filter(([, , secs]) => !ISS.some(x => secs.includes(x.sec) && x.sev === 'erro')).length;
   const pct = Math.round(100 * okN / (com.length || 1));
@@ -3218,7 +3245,7 @@ function renderNav() {
       if (secs) { const it = ISS.filter(x => secs.includes(x.sec)); const e = it.filter(x => x.sev === 'erro').length, w = it.length - e; b = e ? `<span class="b e" data-first="${k}">${e}</span>` : w ? `<span class="b w" data-first="${k}">${w}</span>` : '<span class="b o">✓</span>'; }
       return `<a data-step="${k}" class="${step === k ? 'on' : ''}"><span class="n">${IC[k] || i + 1}</span><span class="nt">${nome}</span>${b}</a>`;
     }).join('') +
-    `<div class="ngrp">Área do Relator</div><a data-step="relator" class="${step === 'relator' ? 'on' : ''}"><span class="n">${IC.ori}</span><span class="nt">Parecer sobre um PPC</span></a><div class="ngrp">Recursos</div><a data-prev="1"><span class="n">${IC.prev}</span><span class="nt">Prévia do PPC</span></a><a data-step="normas" class="${step === 'normas' ? 'on' : ''}"><span class="n">${IC.normas}</span><span class="nt">Normas e documentos</span></a><a data-step="tutorial" class="${step === 'tutorial' ? 'on' : ''}"><span class="n">${IC.tut}</span><span class="nt">Tutorial</span></a><a data-step="sobre" class="${step === 'sobre' ? 'on' : ''}"><span class="n">${IC.ori}</span><span class="nt">Sobre este gerador</span></a>` +
+    <div class="ngrp">Recursos</div><a data-prev="1"><span class="n">${IC.prev}</span><span class="nt">Prévia do PPC</span></a><a data-step="normas" class="${step === 'normas' ? 'on' : ''}"><span class="n">${IC.normas}</span><span class="nt">Normas e documentos</span></a><a data-step="tutorial" class="${step === 'tutorial' ? 'on' : ''}"><span class="n">${IC.tut}</span><span class="nt">Tutorial</span></a><a data-step="sobre" class="${step === 'sobre' ? 'on' : ''}"><span class="n">${IC.ori}</span><span class="nt">Sobre este gerador</span></a>` +
     `<div class="note">O rascunho fica salvo neste navegador. Use <b>Salvar</b> para guardar um arquivo e continuar depois ou enviar a um colega.</div><div class="cred"><div class="cv">Versão ${VERSAO}${VERSAO_TAG ? ' ' + VERSAO_TAG : ''} · ${VERSAO_DATA}</div></div>`;
 }
 function go(k) { step = k; render(); window.scrollTo(0, 0); }
@@ -3251,10 +3278,16 @@ function primeira(k) { const secs = (STEPS.find(x => x[0] === k) || [])[2] || []
 // ---------- renderização ----------
 function render() {
   header();
-  if (!EXTRAS.includes(step) && !STEPS.some(x => x[0] === step)) step = 'ident';
-  ISS = G.validar(P);
+  if (MODE !== 'analise') {
+    if (!EXTRAS.includes(step) && !STEPS.some(x => x[0] === step)) step = 'ident';
+    ISS = G.validar(P);
+  } else {
+    if (!EXTRAS.includes(step) && !(window.STEPS_A || []).some(x => x[0] === step)) step = 'a_projeto';
+    ISS = [];
+  }
   renderNav();
-  const f = { ident: vIdent, textos: vTextos, comp: vComp, eixos: vEixos, disc: vDisc, matriz: vMatriz, horario: vHorario, ch: vCH, pessoal: vPessoal, infra: vInfra, validar: vValidar, gerar: vGerar, normas: vNormas, sobre: vSobre, tutorial: vTutorial, relator: vRelator }[step];
+  const _viewMap = { ident: vIdent, textos: vTextos, comp: vComp, eixos: vEixos, disc: vDisc, matriz: vMatriz, horario: vHorario, ch: vCH, pessoal: vPessoal, infra: vInfra, validar: vValidar, gerar: vGerar, normas: vNormas, sobre: vSobre, tutorial: vTutorial, relator: vRelator };
+  const f = _viewMap[step] || (window.VIEWS_EXTRA && VIEWS_EXTRA[step]) || vIdent;
   // a lista lateral de disciplinas guarda a posição da rolagem: redesenhar não devolve o usuário ao topo
   const _dl = $('#dlist'), _top = _dl ? _dl.scrollTop : 0;
   $('#main').innerHTML = (RASCUNHO && !CO.pid ? `<div class="rasc"><span>Há um rascunho salvo neste navegador${RASCUNHO.id.curso ? ': <b>' + h(RASCUNHO.id.curso) + '</b>' : ''}.</span><button class="sm" data-rasc="abrir">Continuar rascunho</button><button class="sm ghost" data-rasc="descartar">Descartar</button></div>` : '') + f();

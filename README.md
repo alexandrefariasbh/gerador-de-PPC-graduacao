@@ -16,10 +16,12 @@ Ao abrir, ele começa em branco. Em **Novo**, você escolhe começar em branco, 
 4. **Eixos de conteúdos:** nome, objetivos, competências e ementa de cada eixo.
 5. **Disciplinas:** eixo, período, horas-aula teóricas e práticas, área de formação da DCN, característica, competências, pré e correquisitos, ementa e bibliografia.
 6. **Matriz curricular visual:** o curso em fluxograma, período a período, para avaliar e remanejar as disciplinas.
-7. **Atividades e carga horária:** optativas, eletivas, atividades complementares, extensão, Projeto Final de Curso e estágio.
-8. **Pessoal docente e NDE:** professores e composição do Núcleo Docente Estruturante.
-9. **Pendências:** a conferência automática de todo o projeto.
-10. **Gerar documentos:** o PPC pronto em PDF ou .docx.
+7. **Horário das aulas:** grade horária por período, com arrastar e soltar e suporte a turmas práticas em paralelo.
+8. **Atividades e carga horária:** optativas, eletivas, atividades complementares, extensão, Projeto Final de Curso e estágio.
+9. **Pessoal docente e NDE:** professores e composição do Núcleo Docente Estruturante.
+10. **Infraestrutura:** prédios, laboratórios, salas e equipamentos, com importação de planilha `.xlsx`.
+11. **Atribuições:** distribuição das atividades e pendências entre os membros da comissão e conferência automática de todo o projeto.
+12. **Gerar documentos:** o PPC pronto em PDF ou .docx.
 
 ## Importar o PPC vigente e reestruturar
 
@@ -61,28 +63,43 @@ As alterações são gravadas campo a campo. Duas pessoas editando campos difere
 
 A cópia do `index.html` aberta direto no computador funciona sem login (e sem a edição em equipe).
 
-
 ## Horário das aulas
 
-A etapa **Horário das aulas** monta a proposta de horário período a período, com arrastar e soltar. Quando duas ou mais disciplinas práticas (laboratórios em paralelo, turmas T1, T2…) ficam no mesmo dia e horário, as colunas se alargam para caberem lado a lado, e todas as colunas daquele período ficam com a mesma largura, sem sobreposição.
+A etapa **Horário das aulas** monta a proposta de horário período a período, com arrastar e soltar. Os dois primeiros horários (antes das 19h) são reservados às disciplinas optativas. Quando duas ou mais disciplinas práticas (laboratórios em paralelo, turmas T1 a T4) ficam no mesmo dia e horário, as colunas se alargam para caberem lado a lado, e todas as colunas daquele período ficam com a mesma largura, sem sobreposição. É possível alternar as cores (por disciplina ou por eixo), usar **Delete** para devolver cartões, **Ctrl+Z** / **Ctrl+Shift+Z** para desfazer/refazer e exportar a grade em `.xlsx`.
 
-## Atividades da comissão (no alto de Pendências)
+## Infraestrutura
 
-O PPC costuma ser escrito por uma comissão, e cada membro fica com uma parte. No alto da etapa **Pendências** fica o quadro **Atividades da comissão**:
+A etapa **Infraestrutura** permite cadastrar prédios, laboratórios, salas de aula, sala de coordenação e listas de equipamentos, ou importar diretamente uma planilha `.xlsx` com uma aba por ambiente. Você decide se a seção entra ou não no PPC gerado e se os quadros de equipamentos devem ser exibidos.
 
-- O **presidente da comissão** atribui atividades aos membros cadastrados na comissão de elaboração, pelo botão **Atribuir atividade** ou pelo link **atribuir ›** ao lado de cada pendência do PPC. A data e a hora da atribuição ficam registradas.
+## Atribuições dos Membros da Comissão
+
+O PPC costuma ser escrito por uma comissão, e cada membro fica com uma parte. Na etapa **Atribuições**, sob o título **Atribuições dos Membros da Comissão**, ficam o quadro de acompanhamento e as raias (*swimlanes*) da equipe:
+
+- O **presidente da comissão** distribui atividades aos membros cadastrados na comissão de elaboração pelo botão **+ Atribuir atividade**, arrastando itens diretamente para a raia de cada membro ou selecionando vários itens (**Marcar seção** / **Selecionar todas as pendências**) para atribuir de uma vez.
 - Todos veem as atividades de todos, com a contagem de tempo e o atraso em relação ao prazo.
-- O membro clica em **Resolvi** quando termina. A contagem **não para** nesse momento.
+- O membro clica em **Resolvi** quando termina. A contagem não para nesse momento.
 - Quando o presidente clica em **Confirmar resolução**, a atividade sai da contagem, e o tempo registrado é o contado **até o clique do membro**, e não até a confirmação.
-- **Relatório de atividades (PDF):** cabeçalho do PPC, dados do curso e da comissão, totais e as atividades de cada professor, com as datas de atribuição, resolução e confirmação e o tempo de cada uma.
+- **Relatório de atividades (PDF):** cabeçalho do PPC, dados do curso e da comissão, totais, tempo médio e as atividades e tempos de cada professor.
 
-## Área do Relator
+## Relatoria (área restrita)
 
-No menu lateral, **Área do Relator → Parecer sobre um PPC**. O relator importa o PPC de graduação recebido (PDF ou Word) ou abre o `.json`; o gerador confere o projeto contra as normas e monta um **parecer prévio**, todo editável: identificação (processo, interessado, instância, data e relatores), histórico, situação identificada (com texto sugerido), quadro de análise do mérito (Item, Observação, Situação e Item a alterar, cada linha podendo entrar ou não no parecer) e voto. O botão **Atualizar com a verificação** refaz o quadro sem apagar os itens criados à mão. O parecer sai em PDF, com assinatura dos relatores, e fica gravado no `.json` do projeto. O **PPC comentado** também pode ser aberto dali.
+No cabeçalho do gerador, os relatores cadastrados pela Diretoria de Graduação veem o botão **Relatoria** após entrar com a conta Google. A Relatoria é um sistema independente do Gerador de PPC: a coordenação de curso não tem acesso a ela, e os dados ficam em banco separado.
+
+O relator importa o PPC recebido (PDF, Word ou `.json`), o gerador confere o projeto contra as normas e disponibiliza as telas:
+
+- **PPC em análise:** ficha de identificação, resumo de pendências e ajustes, e ações (gerar PDF, publicar no painel da equipe, encerrar análise).
+- **Relatório de análise do PPC:** identificação do parecer (título, número, órgão, processo, interessado, data), relator(es), histórico, situação identificada (com texto sugerido automaticamente), voto e assinaturas.
+- **Comparar versões:** diferenças entre a versão atual e a anterior, para reanálise.
+- **Painel da Relatoria:** PPCs compartilhados entre os relatores, com situação e data de atualização.
+- **Equipe da Câmara:** relatores cadastrados no Firebase e membros adicionais.
+
+O parecer sai em PDF no modelo institucional. A análise pode ser salva como `.json` e publicada no painel compartilhado da Câmara.
 
 ## Marca do gerador no PPC
 
-No fim do PPC gerado, de forma discreta, aparece uma linha pequena informando que o documento foi montado no gerador, com a versão, e um QR code pequeno que leva a https://alexandrefariasbh.github.io/gerador-de-PPC-graduacao/.
+No fim do PPC gerado, de forma discreta, aparece uma linha pequena informando que o documento foi montado no gerador, com a versão, e um QR code que leva a https://tinyurl.com/23uuv864.
+
+A **ficha de identificação** também traz um QR code maior, no rodapé da folha (acima do rodapé do documento), com o texto *DOCUMENTO GERADO ELETRONICAMENTE* ao lado — no modelo dos receituários médicos. O QR code aponta para o mesmo endereço e aparece na prévia em PDF e no PPC completo gerado em PDF e .docx.
 
 ## O que o gerador monta sozinho
 
@@ -119,7 +136,7 @@ Enquanto você preenche, o gerador confere o projeto contra a IN DIRGRAD nº 01/
 
 Cada aviso tem um atalho que leva direto ao campo a ser corrigido. A norma citada no aviso também é clicável: o gerador abre o documento (IN DIRGRAD, resolução do CGRAD ou deliberação) na página do trecho correspondente, com o trecho destacado em amarelo. As leis e resoluções federais abrem no site oficial.
 
-O limite de 8.000 caracteres por seção vem do modelo de PPC da IN DIRGRAD nº 01/2023 (Anexo II), que indica “Máximo de caracteres: 8000” em cada seção. A própria IN diz que esse limite é sugerido, para manter o texto objetivo. Por isso, passar do limite gera um aviso, e não uma pendência.
+O limite de 8.000 caracteres por seção vem do modelo de PPC da IN DIRGRAD nº 01/2023 (Anexo II), que indica "Máximo de caracteres: 8000" em cada seção. A própria IN diz que esse limite é sugerido, para manter o texto objetivo. Por isso, passar do limite gera um aviso, e não uma pendência.
 
 ## Recursos
 
@@ -128,11 +145,11 @@ O limite de 8.000 caracteres por seção vem do modelo de PPC da IN DIRGRAD nº 
 - **Gerar documentos:** o PPC completo em PDF ou .docx, no padrão institucional (com cabeçalho, rodapé e a matriz em fluxograma numa folha deitada) ou no **Novo Layout** (proposta de visual moderno); a matriz curricular visual em PDF (folha A3, uma página); e o arquivo do projeto (.json).
 - **Tutorial:** guia ilustrado, passo a passo, com todas as etapas; pode ser baixado em PDF.
 - **Sobre este gerador:** este texto, com o passo a passo de uso.
-- **Compartilhar o gerador de PPC:** copia o link do gerador para enviar a colegas.
+- **Compartilhar o gerador de PPC:** copia o link https://tinyurl.com/23uuv864 para enviar a colegas.
 
 ## Onde ficam os dados
 
-Tudo o que você digita fica salvo apenas no seu navegador. Nada é enviado para servidores, a não ser os PPCs que você compartilhar em **Equipe**, que ficam no Firebase com acesso restrito à equipe de cada PPC. Por isso:
+Tudo o que você digita fica salvo apenas no seu navegador. Nada é enviado para servidores, a não ser os PPCs que você compartilhar em **Equipe**, que ficam no Firebase com acesso restrito à equipe de cada PPC, e as análises da Relatoria, guardadas em banco separado (`relatorias-grad`). Por isso:
 
 - para continuar em outro computador, ou passar o projeto a um colega, use **Salvar**. Ele gera um arquivo no seu computador, que depois pode ser aberto em **Abrir**;
 - se você limpar os dados do navegador, o rascunho se perde, então salve o projeto com frequência;
@@ -140,11 +157,11 @@ Tudo o que você digita fica salvo apenas no seu navegador. Nada é enviado para
 
 ## No celular
 
-O gerador funciona também no celular e no tablet. Em telas pequenas, o menu de etapas fica no botão ☰, no alto à esquerda, e os formulários passam para uma coluna. As tabelas largas e a matriz rolam para o lado com o dedo. Como arrastar cartões não funciona bem na tela de toque, use as setas ◀ ▶ (técnico) ou, na graduação, toque no cartão e escolha o período no painel. Para textos longos e para gerar o PPC final, o computador continua sendo mais confortável.
+O gerador funciona também no celular e no tablet. Em telas pequenas, o menu de etapas fica no botão ☰, no alto à esquerda, e os formulários passam para uma coluna. As tabelas largas e a matriz rolam para o lado com o dedo. Como arrastar cartões não funciona bem na tela de toque, toque no cartão e escolha o período no painel. Para textos longos e para gerar o PPC final, o computador continua sendo mais confortável.
 
 ## Versão
 
-A versão aparece no topo da tela, ao lado do título. Se o navegador continuar mostrando uma versão antiga, recarregue a página (Ctrl+Shift+R no Windows, Cmd+Shift+R no Mac).
+A versão aparece no topo da tela, ao lado do título. Versão atual: **2.9 (02/12/2026)**. Se o navegador continuar mostrando uma versão antiga, recarregue a página (Ctrl+Shift+R no Windows, Cmd+Shift+R no Mac).
 
 ## Arquivos deste repositório
 
@@ -154,7 +171,7 @@ A versão aparece no topo da tela, ao lado do título. Se o navegador continuar 
 - **`colab.json`**: a configuração da edição em equipe (criada a partir de `colab.exemplo.json`). Sem ele, o gerador funciona normalmente, só que sem a edição em equipe.
 - **`firebase-regras.json`**: as regras de acesso que vão no Firebase.
 
-O `index.html` também funciona sozinho: baixe o arquivo e abra com dois cliques, mesmo sem internet.
+O `index.html` também funciona sozinho: baixe o arquivo e abra com dois cliques, mesmo sem internet. Nesse caso, a edição em equipe e a Relatoria ficam desativadas (exigem Firebase).
 
 ## Sugestões e problemas
 

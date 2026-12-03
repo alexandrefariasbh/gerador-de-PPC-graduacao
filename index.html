@@ -2182,8 +2182,8 @@ async function lerXlsx(buf) {
       if (A.mostrarSituacao !== false && String(A.situacao || '').trim())
         B.push(...textoParas(A.situacao, { align: 'both', size: 10.5, line: 260 }));
       B.push(para(run('ITENS A SEREM ALTERADOS/VERIFICADOS:', { bold: true, size: 10 }), { spacing: [60, 100], line: 240 }));
-      const cab = ['Item', 'Observação', 'Item a alterar / Página']
-        .map((t, i) => ({ t, bold: true, shade: AZUL, color: 'FFFFFF', size: 9, align: i === 0 || i === 2 ? 'center' : 'left' }));
+      const cab = ['Item', 'Item a alterar / Página', 'Observação']
+        .map((t, i) => ({ t, bold: true, shade: AZUL, color: 'FFFFFF', size: 9, align: i === 0 || i === 1 ? 'center' : 'left' }));
       const rows = [cab];
       // Agrupar seções com mesmo título para evitar repetição no relatório
       const secsVisiveis = (A.secoes || []).filter(s => s.mostrar !== false);
@@ -2235,12 +2235,12 @@ async function lerXlsx(buf) {
           const alvoComPag = s.alvo || '';
           rows.push([
             { t: num, align: 'center', size: 9, valign: 'center' },
-            { xml: partes.join(''), valign: 'center' },
-            { t: alvoComPag, align: 'center', size: 9, valign: 'center' }
+            { t: alvoComPag, align: 'center', size: 9, valign: 'center' },
+            { xml: partes.join(''), valign: 'center' }
           ]);
         });
       });
-      B.push(table(rows, [620, 5900, 2550], { header: 1, size: 9, borderSize: 2, line: 230 }));
+      B.push(table(rows, [620, 2550, 5900], { header: 1, size: 9, borderSize: 2, line: 230 }));
     }
     const C = A.conclusao || {};
     const votoTxt = C.voto && C.voto !== 'outro' ? (VOTOS_PARECER.find(v => v[0] === C.voto) || [, ''])[1] : '';
@@ -3469,7 +3469,7 @@ const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const h = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const G = window.PPCG;
 const KEY = 'ppc-grad-rascunho-v1', KEY_ANT = 'ppc-grad-rascunho-anterior';
-const VERSAO = '3.2', VERSAO_DATA = '03/12/2026', VERSAO_TAG = 'beta';
+const VERSAO = '3.3', VERSAO_DATA = '03/12/2026', VERSAO_TAG = 'beta';
 window.PPCG_VERSAO = VERSAO;
 window.PPCG_QR = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAN4AAADeAQAAAAB6HIMaAAAB2UlEQVR42u2YsY0dMQxEn44Cfih14FL4Ozu4JHegLcUFGOCGH+BiHGjvHNmODDAwowWUcAdPoyGb+G1db/yh/h/+/fBsrbXOcU06R+fo0Fpr7VnyV1wS53s/G8D5DpikKKgtCge3IIfATUvhFlh41sXE+/m0OF6zMrcf2ko5liTwHKqqLQqXtAG4GZBMUlESjtYa53uHDuCcz6u1NkuSsCsATzxxfVRdEgJpWSAJMC1GzW5JkJSQQznEkAIrrC24tLbfWrjCS2q7Dw8FbSKt13SgzcO+P6v6Laa1vxO3cCt6y962Lbwm0romHV6Ta3K1mtqiwILEEyywqOwJDuRYFm73jSOpm2oSfwTA68vXqz1NCzxrphqt/ZZtHwMY2j5Wk4S824Oxcqwci7GgZreY1n4adnQ0LZVNjJIFQA4xlrRM636La5KA51ib2MRzqGq3b0CHjifO2R5xW+41q046Q4mDM8RQjrWTWM1bBux8e6fxuHmuSMLQDrcd/xx2FN7Pojlhrzs2CVthK5pvf828DN2zww2DZ919wh7K1p7Otv1m7e3Hjl4WJGRFbfvn1+PHZHx7TsS6403JbgV7I2qBJT2B46GC2+ZPv90+sOxjFVaS2/Z/k//PDn8ChwObI4H49CsAAAAASUVORK5CYII=';
 const AUTOR = { nome: 'Prof. Alexandre Rodrigues Farias', linkedin: 'https://www.linkedin.com/in/alexandre-rodrigues-farias' };
@@ -7033,9 +7033,9 @@ function vRelator() {
   const lin = (it, i) => `<tr class="${it.incl ? '' : 'relfora'}">
     <td style="text-align:center"><input type="checkbox" data-reli="${i}" data-rk="incl"${it.incl ? ' checked' : ''} title="Incluir no parecer" style="width:auto"></td>
     <td><input data-reli="${i}" data-rk="item" value="${h(it.item)}"></td>
+    <td><textarea data-reli="${i}" data-rk="alterar" rows="2" placeholder="o que alterar no PPC">${h(it.alterar)}</textarea></td>
     <td><textarea data-reli="${i}" data-rk="obs" rows="2">${h(it.obs)}</textarea></td>
     <td><select data-reli="${i}" data-rk="sit">${['Atende', 'Atende parcialmente', 'Não atende', 'Verificar'].map(o => `<option${it.sit === o ? ' selected' : ''}>${o}</option>`).join('')}</select></td>
-    <td><textarea data-reli="${i}" data-rk="alterar" rows="2" placeholder="o que alterar no PPC">${h(it.alterar)}</textarea></td>
     <td style="white-space:nowrap"><button class="sm ghost" data-relact="sobe" data-i="${i}" title="Subir">↑</button><button class="sm ghost" data-relact="del" data-i="${i}" title="Remover">✕</button></td></tr>`;
   return `<h2>Área do Relator</h2>
   <p class="lead">Para o relator que analisa um PPC de graduação recebido. Importe o PPC (PDF ou Word, no formato da IN DIRGRAD nº 01/2023) ou abra o arquivo <b>.json</b> do projeto; o gerador confere o projeto contra as normas e monta um <b>parecer prévio</b>, que você completa e ajusta item a item. O parecer é gravado junto com o projeto (botão <b>Salvar</b>).</p>
@@ -7056,7 +7056,7 @@ function vRelator() {
     <button class="sm" data-relact="sugere">Sugerir texto da situação</button></div>
   <div class="card"><div class="row"><h3 style="flex:1">Análise do mérito <span class="muted" style="font-weight:400">${r.itens.filter(x => x.incl).length} de ${r.itens.length} item(ns) no parecer</span></h3>
     <button class="sm" data-relact="atualizar" title="Roda a conferência de novo; mantém os itens que você criou">Atualizar com a verificação</button><button class="sm" data-relact="addi">+ Item</button></div>
-    ${r.itens.length ? `<div class="rolax"><table class="t"><thead><tr><th style="width:44px">No parecer</th><th style="width:170px">Item</th><th>Observação</th><th style="width:140px">Situação</th><th style="width:220px">Item a alterar</th><th style="width:70px"></th></tr></thead><tbody>${r.itens.map(lin).join('')}</tbody></table></div>`
+    ${r.itens.length ? `<div class="rolax"><table class="t"><thead><tr><th style="width:44px">No parecer</th><th style="width:170px">Item</th><th style="width:220px">Item a alterar</th><th>Observação</th><th style="width:140px">Situação</th><th style="width:70px"></th></tr></thead><tbody>${r.itens.map(lin).join('')}</tbody></table></div>`
       : '<p class="muted">Clique em <b>Atualizar com a verificação</b> para trazer as pendências do PPC como itens do parecer. Pendências entram marcadas; avisos entram desmarcados, para você decidir.</p>'}</div>
   <div class="card"><h3>Conclusão e voto</h3>
     <label class="f"><span>Voto</span><select data-rel="voto">${REL_VOTOS.map(([v, t]) => `<option value="${v}"${r.voto === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
@@ -7081,7 +7081,7 @@ function relPDF() {
       <tr><th>Relator(es)</th><td>${r.relatores.filter(x => x.nome).map(x => h(x.nome) + (x.funcao ? ' – ' + h(x.funcao) : '')).join('<br>') || '—'}</td></tr></tbody></table>
     ${r.historico.trim() ? `<h2>1. Histórico</h2>${p(r.historico)}` : ''}
     <h2>${r.historico.trim() ? 2 : 1}. Análise do mérito</h2>${p(r.situacao)}
-    ${its.length ? `<table class="q"><thead><tr><th style="width:4%">Nº</th><th style="width:18%">Item</th><th>Observação</th><th style="width:14%">Situação</th><th style="width:24%">Item a alterar</th></tr></thead><tbody>${its.map((x, i) => `<tr><td class="c">${i + 1}</td><td>${h(x.item)}</td><td>${h(x.obs)}</td><td class="c">${h(x.sit)}</td><td>${h(x.alterar)}</td></tr>`).join('')}</tbody></table>` : ''}
+    ${its.length ? `<table class="q"><thead><tr><th style="width:4%">Nº</th><th style="width:18%">Item</th><th style="width:24%">Item a alterar</th><th>Observação</th><th style="width:14%">Situação</th></tr></thead><tbody>${its.map((x, i) => `<tr><td class="c">${i + 1}</td><td>${h(x.item)}</td><td>${h(x.alterar)}</td><td>${h(x.obs)}</td><td class="c">${h(x.sit)}</td></tr>`).join('')}</tbody></table>` : ''}
     <h2>${r.historico.trim() ? 3 : 2}. Voto</h2>${p(relVotoTexto(r))}${p(r.obsFinal)}
     <p class="dt">${h(I.cidade || 'Belo Horizonte')}${data ? ', ' + data : ''}.</p>
     ${r.relatores.filter(x => x.nome).map(x => `<div class="ass"><div class="ln"></div>${h(x.nome)}${x.funcao ? '<br><span>' + h(x.funcao) + '</span>' : ''}</div>`).join('')}`;

@@ -6372,40 +6372,6 @@ function vAPainel() {
     : itens ? '<div class="empty">Nenhuma análise enviada à nuvem ainda.</div>' : ''}</div>`;
 }
 // ---------- PPC comentado: o próprio documento, com destaque amarelo e comentário ----------
-const CMT = { html: '', grupos: [], secoes: {}, montando: false };
-const cmtPode = () => !!(P && P.id);
-const cN = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
-const SEV_ROT = { erro: 'Pendência', aviso: 'Ajuste', obs: 'Observação' };
-
-// um comentário por seção do PPC e, quando o apontamento é de disciplina, por disciplina
-function anGrupos() {
-  const g = new Map();
-  ISS.forEach((i, k) => {
-    const ch = (i.sec || '') + '|' + (i.ref || '');
-    if (!g.has(ch)) g.set(ch, { sec: i.sec, ref: i.ref || '', idx: [], itens: [], pg: 1, id: '' });
-    const o = g.get(ch); o.idx.push(k); o.itens.push(i);
-  });
-  return [...g.values()];
-}
-
-const CMT_CSS = `
-.cmt-hl{background:#ffe96b !important;box-shadow:0 0 0 1.5pt #ffe96b;border-radius:2px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.cmt{border:.5pt solid #e0a800;border-left:4pt solid #e0a800;background:#fffbe6;padding:4pt 6pt;margin:5pt 0;font-family:Arial,Helvetica,sans-serif;font-size:8.5pt;line-height:1.3;color:#4a3800;break-inside:avoid;page-break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.cmt>b i{font-style:normal}
-.cmt>b{display:block;font-size:7.5pt;letter-spacing:.06em;text-transform:uppercase;color:#8a6100;margin-bottom:2pt}
-.cmt ul{margin:0;padding-left:12pt}
-.cmt li{margin:1pt 0}
-.cmt .tg{font-weight:700}
-.cmt .tg.w{color:#8a5a00}
-.cmt .tg.e{color:#a01b1b}
-.cmt-res h2{font:700 13pt/1.2 Arial,Helvetica,sans-serif;color:#1f3864;margin:0 0 2pt;text-align:center}
-.cmt-res p.l{font:9pt/1.35 Arial,Helvetica,sans-serif;color:#44546a;text-align:center;margin:0 0 10pt}
-.cmt-res table{width:100%;border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:8.5pt}
-.cmt-res th{background:#1f3864;color:#fff;padding:3pt 5pt;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.cmt-res td{border:.5pt solid #b9c4d4;padding:3pt 5pt;vertical-align:top}
-.cmt-res td.c{text-align:center;white-space:nowrap}
-@media screen{.cmt-hl{scroll-margin-top:40px}}`;
-
 async function anComentado() {
   if (CMT.html) return CMT;
   const lc = await logoCab();

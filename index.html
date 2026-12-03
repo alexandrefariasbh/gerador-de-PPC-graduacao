@@ -3140,7 +3140,7 @@ const STEPS = [
   ['ch', 'Atividades e carga horária', ['ch']],
   ['pessoal', 'Pessoal docente e NDE', ['pessoal']],
   ['infra', 'Infraestrutura', null],
-  ['validar', 'Atribuições', null],
+  ['validar', 'Atribuições dos Membros', null],
   ['gerar', 'Gerar documentos', null]
 ];
 const EXTRAS = ['normas', 'sobre', 'tutorial', 'relator', 'a_painel', 'a_equipe', 'a_projeto', 'a_relatorio', 'a_comparar', 'sobre_relatoria'];
@@ -4238,6 +4238,7 @@ document.addEventListener('click', async ev => {
 let conf = { k: null, t: 0 };
 function confirmar(k, msg) { if (conf.k === k && Date.now() - conf.t < 4000) { conf = { k: null, t: 0 }; return true; } conf = { k, t: Date.now() }; toast(msg); return false; }
 function headerClick(id) {
+  if (window.ANALISE_HDRCLICK && ANALISE_HDRCLICK(id)) return;
   if (id === 'bAbrir') return trocarProjeto(() => $('#fAbrir').click(), 'abrir um arquivo de projeto');
   if (id === 'bImportar') return trocarProjeto(() => $('#fImportar').click(), 'importar um PPC');
   if (id === 'bEquipe') return colabAbrir();

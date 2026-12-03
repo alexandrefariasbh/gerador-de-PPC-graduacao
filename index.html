@@ -2035,7 +2035,7 @@ async function lerXlsx(buf) {
       ROTEIRO_PARECER.forEach(([k, num, titulo]) => A.secoes.push(
         k === 'g'
           ? { id: uid(), tipo: 'grupo', titulo, mostrar: true }
-          : { id: uid(), tipo: 'item', k, num, titulo, alvo: '', pagina: '', situacao: '', situacaoManual: false, texto: '', itens: [], mostrar: true }
+          : { id: uid(), tipo: 'item', k, num, titulo, alvo: '', situacao: '', situacaoManual: false, texto: '', itens: [], mostrar: true }
       ));
     }
     const linhas = A.secoes.filter(s => s.tipo !== 'grupo');
@@ -2232,7 +2232,7 @@ async function lerXlsx(buf) {
               s.situacao === 'conforme' ? 'Conforme.' : s.situacao && s.situacao !== 'na' ? sit(s.situacao) + '.' : s.situacao === 'na' ? 'Não se aplica.' : '',
               { style: 'Tabela', size: 9, line: 230, spacing: [0, 0] }
             ));
-          const alvoComPag = [s.alvo || '', s.pagina ? 'p. ' + s.pagina : ''].filter(Boolean).join(' · ');
+          const alvoComPag = s.alvo || '';
           rows.push([
             { t: num, align: 'center', size: 9, valign: 'center' },
             { xml: partes.join(''), valign: 'center' },
@@ -2270,7 +2270,7 @@ async function lerXlsx(buf) {
     });
   }
 
-  const API = { ROT_CARATER, carater, gerarXlsx, lerXlsx, soTexto, SIGLAS_PADRAO, CAMPI, TEXTOS, LIMITE, DCN_BASICOS, AREAS_DCN, CARACT, NOMES_ATV, SECOES, uid, norm, lines, fmtN, fmtH, fmtP, aplicaCampus, novoProjeto, novoEixo, novaCompetencia, novaDisciplina, novoAmbiente, novoPredio, hidratar, dataISO, mesAno, calc, numeracao, haDisc, natureza, tp, ha2h, h2ha, validar, eqBusca, resumoSecoes, abntProblema, abntPartes, gerarPPC, analiseNova, analiseSincroniza, analiseResumo, analiseComparacao, gerarAnalise, SITUACOES_PARECER, VOTOS_PARECER, NORMAS_PADRAO_GRAD, ROTEIRO_PARECER };
+  const API = { ROT_CARATER, carater, gerarXlsx, lerXlsx, soTexto, SIGLAS_PADRAO, CAMPI, TEXTOS, LIMITE, DCN_BASICOS, AREAS_DCN, CARACT, NOMES_ATV, SECOES, uid, norm, lines, fmtN, fmtH, fmtP, aplicaCampus, novoProjeto, novoEixo, novaCompetencia, novaDisciplina, novoAmbiente, novoPredio, hidratar, dataISO, mesAno, calc, numeracao, haDisc, natureza, tp, ha2h, h2ha, validar, eqBusca, resumoSecoes, abntProblema, abntPartes, gerarPPC, analiseNova, analiseSincroniza, analiseResumo, analiseComparacao, gerarAnalise, SITUACOES_PARECER, VOTOS_PARECER, NORMAS_PADRAO_GRAD, ROTEIRO_PARECER, itemAlvoGrad };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.PPCG = API;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -6981,7 +6981,14 @@ function relSugereSituacao() {
 function relAtualizar(manter) {
   const r = P.parecer || (P.parecer = relNovo()), velhos = manter ? (r.itens || []).filter(x => x.manual) : [];
   const auto = [];
-  G.resumoSecoes(ISS).filter(s => s.issues.length).forEach(s => s.issues.forEach(i => auto.push({ id: G.uid(), incl: i.sev === 'erro', grupo: s.nome, item: s.nome, obs: i.msg, sit: i.sev === 'erro' ? 'Não atende' : 'Verificar', alterar: '', manual: false })));
+  G.resumoSecoes(ISS).filter(s => s.issues.length).forEach(s => {
+    const pg = (((P.meta || {}).paginas) || {})[s.k] || 0;
+    s.issues.forEach(i => {
+      const itemRef = G.itemAlvoGrad ? G.itemAlvoGrad(i.fonte || '') : '';
+      const partes = [itemRef, pg ? 'p. ' + pg : ''].filter(Boolean);
+      auto.push({ id: G.uid(), incl: i.sev === 'erro', grupo: s.nome, item: s.nome, obs: i.msg, sit: i.sev === 'erro' ? 'Não atende' : 'Verificar', alterar: partes.join(' · '), manual: false });
+    });
+  });
   r.itens = auto.concat(velhos);
   if (!r.situacao.trim()) r.situacao = relSugereSituacao();
 }
@@ -6995,7 +7002,6 @@ function vRelator() {
     <td><textarea data-reli="${i}" data-rk="obs" rows="2">${h(it.obs)}</textarea></td>
     <td><select data-reli="${i}" data-rk="sit">${['Atende', 'Atende parcialmente', 'Não atende', 'Verificar'].map(o => `<option${it.sit === o ? ' selected' : ''}>${o}</option>`).join('')}</select></td>
     <td><textarea data-reli="${i}" data-rk="alterar" rows="2" placeholder="o que alterar no PPC">${h(it.alterar)}</textarea></td>
-    <td><input data-reli="${i}" data-rk="pagina" value="${h(it.pagina||'')}" placeholder="p." style="width:70px" title="Número da página a alterar"></td>
     <td style="white-space:nowrap"><button class="sm ghost" data-relact="sobe" data-i="${i}" title="Subir">↑</button><button class="sm ghost" data-relact="del" data-i="${i}" title="Remover">✕</button></td></tr>`;
   return `<h2>Área do Relator</h2>
   <p class="lead">Para o relator que analisa um PPC de graduação recebido. Importe o PPC (PDF ou Word, no formato da IN DIRGRAD nº 01/2023) ou abra o arquivo <b>.json</b> do projeto; o gerador confere o projeto contra as normas e monta um <b>parecer prévio</b>, que você completa e ajusta item a item. O parecer é gravado junto com o projeto (botão <b>Salvar</b>).</p>
@@ -7016,7 +7022,7 @@ function vRelator() {
     <button class="sm" data-relact="sugere">Sugerir texto da situação</button></div>
   <div class="card"><div class="row"><h3 style="flex:1">Análise do mérito <span class="muted" style="font-weight:400">${r.itens.filter(x => x.incl).length} de ${r.itens.length} item(ns) no parecer</span></h3>
     <button class="sm" data-relact="atualizar" title="Roda a conferência de novo; mantém os itens que você criou">Atualizar com a verificação</button><button class="sm" data-relact="addi">+ Item</button></div>
-    ${r.itens.length ? `<div class="rolax"><table class="t"><thead><tr><th style="width:44px">No parecer</th><th style="width:170px">Item</th><th>Observação</th><th style="width:140px">Situação</th><th style="width:220px">Item a alterar</th><th style="width:90px">Página</th><th style="width:70px"></th></tr></thead><tbody>${r.itens.map(lin).join('')}</tbody></table></div>`
+    ${r.itens.length ? `<div class="rolax"><table class="t"><thead><tr><th style="width:44px">No parecer</th><th style="width:170px">Item</th><th>Observação</th><th style="width:140px">Situação</th><th style="width:220px">Item a alterar</th><th style="width:70px"></th></tr></thead><tbody>${r.itens.map(lin).join('')}</tbody></table></div>`
       : '<p class="muted">Clique em <b>Atualizar com a verificação</b> para trazer as pendências do PPC como itens do parecer. Pendências entram marcadas; avisos entram desmarcados, para você decidir.</p>'}</div>
   <div class="card"><h3>Conclusão e voto</h3>
     <label class="f"><span>Voto</span><select data-rel="voto">${REL_VOTOS.map(([v, t]) => `<option value="${v}"${r.voto === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
@@ -7041,7 +7047,7 @@ function relPDF() {
       <tr><th>Relator(es)</th><td>${r.relatores.filter(x => x.nome).map(x => h(x.nome) + (x.funcao ? ' – ' + h(x.funcao) : '')).join('<br>') || '—'}</td></tr></tbody></table>
     ${r.historico.trim() ? `<h2>1. Histórico</h2>${p(r.historico)}` : ''}
     <h2>${r.historico.trim() ? 2 : 1}. Análise do mérito</h2>${p(r.situacao)}
-    ${its.length ? `<table class="q"><thead><tr><th style="width:4%">Nº</th><th style="width:18%">Item</th><th>Observação</th><th style="width:14%">Situação</th><th style="width:20%">Item a alterar</th><th style="width:8%">Página</th></tr></thead><tbody>${its.map((x, i) => `<tr><td class="c">${i + 1}</td><td>${h(x.item)}</td><td>${h(x.obs)}</td><td class="c">${h(x.sit)}</td><td>${h(x.alterar)}</td><td class="c">${h(x.pagina||'')}</td></tr>`).join('')}</tbody></table>` : ''}
+    ${its.length ? `<table class="q"><thead><tr><th style="width:4%">Nº</th><th style="width:18%">Item</th><th>Observação</th><th style="width:14%">Situação</th><th style="width:24%">Item a alterar</th></tr></thead><tbody>${its.map((x, i) => `<tr><td class="c">${i + 1}</td><td>${h(x.item)}</td><td>${h(x.obs)}</td><td class="c">${h(x.sit)}</td><td>${h(x.alterar)}</td></tr>`).join('')}</tbody></table>` : ''}
     <h2>${r.historico.trim() ? 3 : 2}. Voto</h2>${p(relVotoTexto(r))}${p(r.obsFinal)}
     <p class="dt">${h(I.cidade || 'Belo Horizonte')}${data ? ', ' + data : ''}.</p>
     ${r.relatores.filter(x => x.nome).map(x => `<div class="ass"><div class="ln"></div>${h(x.nome)}${x.funcao ? '<br><span>' + h(x.funcao) + '</span>' : ''}</div>`).join('')}`;

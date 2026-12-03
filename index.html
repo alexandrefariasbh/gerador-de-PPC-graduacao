@@ -2035,7 +2035,7 @@ async function lerXlsx(buf) {
       ROTEIRO_PARECER.forEach(([k, num, titulo]) => A.secoes.push(
         k === 'g'
           ? { id: uid(), tipo: 'grupo', titulo, mostrar: true }
-          : { id: uid(), tipo: 'item', k, num, titulo, alvo: '', situacao: '', situacaoManual: false, texto: '', itens: [], mostrar: true }
+          : { id: uid(), tipo: 'item', k, num, titulo, alvo: '', pagina: '', situacao: '', situacaoManual: false, texto: '', itens: [], mostrar: true }
       ));
     }
     const linhas = A.secoes.filter(s => s.tipo !== 'grupo');
@@ -2087,6 +2087,8 @@ async function lerXlsx(buf) {
       if (!s.situacaoManual) {
         const ab = s.itens.filter(x => x.estado !== 'resolvido' && x.mostrar !== false && x.sev !== 'obs');
         s.situacao = ab.some(x => x.sev === 'erro') ? 'pendente' : ab.length ? 'ajustar' : (s.k ? 'conforme' : '');
+        // pré-seleção: mostrar apenas itens com pendência ou ajuste
+        s.mostrar = s.situacao !== 'conforme' && s.situacao !== 'na' && s.situacao !== '';
       }
     });
     A.cabecalho = A.cabecalho || {};
@@ -2180,45 +2182,65 @@ async function lerXlsx(buf) {
       if (A.mostrarSituacao !== false && String(A.situacao || '').trim())
         B.push(...textoParas(A.situacao, { align: 'both', size: 10.5, line: 260 }));
       B.push(para(run('ITENS A SEREM ALTERADOS/VERIFICADOS:', { bold: true, size: 10 }), { spacing: [60, 100], line: 240 }));
-      const cab = ['Item', 'Observação', 'Situação', 'Item a alterar']
-        .map((t, i) => ({ t, bold: true, shade: AZUL, color: 'FFFFFF', size: 9, align: i === 0 || i === 3 ? 'center' : 'left' }));
+      const cab = ['Item', 'Observação', 'Item a alterar / Página']
+        .map((t, i) => ({ t, bold: true, shade: AZUL, color: 'FFFFFF', size: 9, align: i === 0 || i === 2 ? 'center' : 'left' }));
       const rows = [cab];
-      let seq = 0;
-      (A.secoes || []).filter(s => s.mostrar !== false).forEach(s => {
+      // Agrupar seções com mesmo título para evitar repetição no relatório
+      const secsVisiveis = (A.secoes || []).filter(s => s.mostrar !== false);
+      const gruposDocx = [];
+      secsVisiveis.forEach(s => {
         if (s.tipo === 'grupo') {
-          seq = 0;
-          rows.push([{ t: s.titulo || '', span: 4, bold: true, align: 'center', shade: CINZA, size: 9 }]);
+          gruposDocx.push({ tipo: 'grupo', titulo: s.titulo || '' });
           return;
         }
-        seq++;
-        const num = String(s.num || '').trim() || String(seq);
-        const itens = analiseAtivosGrad(s);
-        const partes = [];
-        if (String(s.texto || '').trim())
-          partes.push(...String(s.texto).split(/\r?\n/).map(x => x.trim()).filter(Boolean)
-            .map(x => para(x, { style: 'Tabela', size: 9, align: 'both', line: 230, spacing: [0, 20] })));
-        itens.forEach(it => {
-          partes.push(para(
-            (itens.length > 1 ? '–\t' : '') + String(it.texto || ''),
-            Object.assign({ style: 'Tabela', size: 9, align: 'both', line: 230, spacing: [0, 10] }, itens.length > 1 ? { ind: 227, hanging: 227 } : {})
-          ));
-          if (it.det) (it.detalhes || []).filter(Boolean).forEach(d =>
-            partes.push(para('·\t' + d, { style: 'Tabela', size: 8, color: '44546A', ind: 454, hanging: 227, align: 'both', line: 220, spacing: [0, 0] }))
-          );
-        });
-        if (!partes.length)
-          partes.push(para(
-            s.situacao === 'conforme' ? 'Conforme.' : s.situacao && s.situacao !== 'na' ? sit(s.situacao) + '.' : s.situacao === 'na' ? 'Não se aplica.' : '',
-            { style: 'Tabela', size: 9, line: 230, spacing: [0, 0] }
-          ));
-        rows.push([
-          { t: num, align: 'center', size: 9, valign: 'center' },
-          { t: s.titulo || '', size: 9, valign: 'center' },
-          { xml: partes.join(''), valign: 'center' },
-          { t: s.alvo || '', align: 'center', size: 9, valign: 'center' }
-        ]);
+        const titulo = (s.titulo || '').trim();
+        const ultimo = gruposDocx[gruposDocx.length - 1];
+        if (ultimo && ultimo.tipo === 'itens' && ultimo.titulo === titulo) {
+          ultimo.secoes.push(s);
+        } else {
+          gruposDocx.push({ tipo: 'itens', titulo, secoes: [s] });
+        }
       });
-      B.push(table(rows, [620, 2150, 5000, 1300], { header: 1, size: 9, borderSize: 2, line: 230 }));
+      let seq = 0;
+      gruposDocx.forEach(g => {
+        if (g.tipo === 'grupo') {
+          seq = 0;
+          rows.push([{ t: g.titulo, span: 3, bold: true, align: 'center', shade: CINZA, size: 9 }]);
+          return;
+        }
+        // Cabeçalho do grupo de itens com mesmo título
+        rows.push([{ t: g.titulo, span: 3, bold: true, align: 'center', shade: CINZA, size: 9 }]);
+        g.secoes.forEach(s => {
+          seq++;
+          const num = String(s.num || '').trim() || String(seq);
+          const itens = analiseAtivosGrad(s);
+          const partes = [];
+          if (String(s.texto || '').trim())
+            partes.push(...String(s.texto).split(/\r?\n/).map(x => x.trim()).filter(Boolean)
+              .map(x => para(x, { style: 'Tabela', size: 9, align: 'both', line: 230, spacing: [0, 20] })));
+          itens.forEach(it => {
+            partes.push(para(
+              (itens.length > 1 ? '–\t' : '') + String(it.texto || ''),
+              Object.assign({ style: 'Tabela', size: 9, align: 'both', line: 230, spacing: [0, 10] }, itens.length > 1 ? { ind: 227, hanging: 227 } : {})
+            ));
+            if (it.det) (it.detalhes || []).filter(Boolean).forEach(d =>
+              partes.push(para('·\t' + d, { style: 'Tabela', size: 8, color: '44546A', ind: 454, hanging: 227, align: 'both', line: 220, spacing: [0, 0] }))
+            );
+          });
+          if (!partes.length)
+            partes.push(para(
+              s.situacao === 'conforme' ? 'Conforme.' : s.situacao && s.situacao !== 'na' ? sit(s.situacao) + '.' : s.situacao === 'na' ? 'Não se aplica.' : '',
+              { style: 'Tabela', size: 9, line: 230, spacing: [0, 0] }
+            ));
+          const alvoComPag = [s.alvo || '', s.pagina ? 'p. ' + s.pagina : ''].filter(Boolean).join(' · ');
+          rows.push([
+            { t: num, align: 'center', size: 9, valign: 'center' },
+            { xml: partes.join(''), valign: 'center' },
+            { t: alvoComPag, align: 'center', size: 9, valign: 'center' }
+          ]);
+        });
+      });
+      B.push(table(rows, [620, 5900, 2550], { header: 1, size: 9, borderSize: 2, line: 230 }));
     }
     const C = A.conclusao || {};
     const votoTxt = C.voto && C.voto !== 'outro' ? (VOTOS_PARECER.find(v => v[0] === C.voto) || [, ''])[1] : '';
@@ -3447,7 +3469,7 @@ const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const h = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const G = window.PPCG;
 const KEY = 'ppc-grad-rascunho-v1', KEY_ANT = 'ppc-grad-rascunho-anterior';
-const VERSAO = '2.9', VERSAO_DATA = '02/12/2026', VERSAO_TAG = 'beta';
+const VERSAO = '3.0', VERSAO_DATA = '03/12/2026', VERSAO_TAG = 'beta';
 window.PPCG_VERSAO = VERSAO;
 window.PPCG_QR = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAN4AAADeAQAAAAB6HIMaAAAB2UlEQVR42u2YsY0dMQxEn44Cfih14FL4Ozu4JHegLcUFGOCGH+BiHGjvHNmODDAwowWUcAdPoyGb+G1db/yh/h/+/fBsrbXOcU06R+fo0Fpr7VnyV1wS53s/G8D5DpikKKgtCge3IIfATUvhFlh41sXE+/m0OF6zMrcf2ko5liTwHKqqLQqXtAG4GZBMUlESjtYa53uHDuCcz6u1NkuSsCsATzxxfVRdEgJpWSAJMC1GzW5JkJSQQznEkAIrrC24tLbfWrjCS2q7Dw8FbSKt13SgzcO+P6v6Laa1vxO3cCt6y962Lbwm0romHV6Ta3K1mtqiwILEEyywqOwJDuRYFm73jSOpm2oSfwTA68vXqz1NCzxrphqt/ZZtHwMY2j5Wk4S824Oxcqwci7GgZreY1n4adnQ0LZVNjJIFQA4xlrRM636La5KA51ib2MRzqGq3b0CHjifO2R5xW+41q046Q4mDM8RQjrWTWM1bBux8e6fxuHmuSMLQDrcd/xx2FN7Pojlhrzs2CVthK5pvf828DN2zww2DZ919wh7K1p7Otv1m7e3Hjl4WJGRFbfvn1+PHZHx7TsS6403JbgV7I2qBJT2B46GC2+ZPv90+sOxjFVaS2/Z/k//PDn8ChwObI4H49CsAAAAASUVORK5CYII=';
 const AUTOR = { nome: 'Prof. Alexandre Rodrigues Farias', linkedin: 'https://www.linkedin.com/in/alexandre-rodrigues-farias' };
@@ -6741,7 +6763,8 @@ function vAProjeto() {
   }
   const I = P.id, r = anResumo();
   return `<h2>PPC em análise</h2><p class="lead">Gere o parecer, publique no painel e acompanhe os apontamentos. Clique em um apontamento para ver o ponto correspondente no PPC.</p>
-  <div class="sum" style="margin:18px 0 14px">
+  <div class="row" style="gap:8px;margin-bottom:14px"><button class="pri" data-act="aPdf">Gerar parecer em PDF</button><button data-act="gJson">Salvar projeto com parecer</button>${CO.B && AN.relator ? '<button data-act="aNuvemSalvar">' + (AN.pid ? 'Publicar de novo no painel' : 'Publicar análise no painel') + '</button>' : ''}</div>
+  <div class="sum" style="margin:0 0 14px">
     <div class="kpi ${r.pendencias ? 'bad' : 'good'}"><div class="l">Pendências</div><div class="v">${r.pendencias}</div></div>
     <div class="kpi"><div class="l">Ajustes</div><div class="v">${r.ajustes}</div></div>
     <div class="kpi"><div class="l">Disciplinas</div><div class="v">${(P.disciplinas||[]).length}</div></div>
@@ -6752,8 +6775,7 @@ function vAProjeto() {
     <tr><td class="muted">Grau</td><td>${h(I.grau||'—')}</td></tr>
     <tr><td class="muted">Tipo de projeto</td><td>${I.tipo==='reestruturacao'?'Reestruturação':'Implantação'}</td></tr>
   </tbody></table>
-  <div class="row" style="margin-top:12px"><button class="ghost" data-act="aOutro">Encerrar esta análise</button><button class="pri" data-act="aPdf">Gerar parecer em PDF</button></div>
-  ${CO.B && AN.relator ? '<div class="row" style="margin-top:8px"><button data-act="aNuvemSalvar">' + (AN.pid ? 'Publicar de novo no painel' : 'Publicar análise no painel') + '</button></div>' : ''}
+  <div class="row" style="margin-top:12px"><button class="ghost" data-act="aOutro">Encerrar esta análise</button></div>
   </div>`;
 }
 
@@ -6973,6 +6995,7 @@ function vRelator() {
     <td><textarea data-reli="${i}" data-rk="obs" rows="2">${h(it.obs)}</textarea></td>
     <td><select data-reli="${i}" data-rk="sit">${['Atende', 'Atende parcialmente', 'Não atende', 'Verificar'].map(o => `<option${it.sit === o ? ' selected' : ''}>${o}</option>`).join('')}</select></td>
     <td><textarea data-reli="${i}" data-rk="alterar" rows="2" placeholder="o que alterar no PPC">${h(it.alterar)}</textarea></td>
+    <td><input data-reli="${i}" data-rk="pagina" value="${h(it.pagina||'')}" placeholder="p." style="width:70px" title="Número da página a alterar"></td>
     <td style="white-space:nowrap"><button class="sm ghost" data-relact="sobe" data-i="${i}" title="Subir">↑</button><button class="sm ghost" data-relact="del" data-i="${i}" title="Remover">✕</button></td></tr>`;
   return `<h2>Área do Relator</h2>
   <p class="lead">Para o relator que analisa um PPC de graduação recebido. Importe o PPC (PDF ou Word, no formato da IN DIRGRAD nº 01/2023) ou abra o arquivo <b>.json</b> do projeto; o gerador confere o projeto contra as normas e monta um <b>parecer prévio</b>, que você completa e ajusta item a item. O parecer é gravado junto com o projeto (botão <b>Salvar</b>).</p>
@@ -6993,7 +7016,7 @@ function vRelator() {
     <button class="sm" data-relact="sugere">Sugerir texto da situação</button></div>
   <div class="card"><div class="row"><h3 style="flex:1">Análise do mérito <span class="muted" style="font-weight:400">${r.itens.filter(x => x.incl).length} de ${r.itens.length} item(ns) no parecer</span></h3>
     <button class="sm" data-relact="atualizar" title="Roda a conferência de novo; mantém os itens que você criou">Atualizar com a verificação</button><button class="sm" data-relact="addi">+ Item</button></div>
-    ${r.itens.length ? `<div class="rolax"><table class="t"><thead><tr><th style="width:44px">No parecer</th><th style="width:170px">Item</th><th>Observação</th><th style="width:140px">Situação</th><th style="width:220px">Item a alterar</th><th style="width:70px"></th></tr></thead><tbody>${r.itens.map(lin).join('')}</tbody></table></div>`
+    ${r.itens.length ? `<div class="rolax"><table class="t"><thead><tr><th style="width:44px">No parecer</th><th style="width:170px">Item</th><th>Observação</th><th style="width:140px">Situação</th><th style="width:220px">Item a alterar</th><th style="width:90px">Página</th><th style="width:70px"></th></tr></thead><tbody>${r.itens.map(lin).join('')}</tbody></table></div>`
       : '<p class="muted">Clique em <b>Atualizar com a verificação</b> para trazer as pendências do PPC como itens do parecer. Pendências entram marcadas; avisos entram desmarcados, para você decidir.</p>'}</div>
   <div class="card"><h3>Conclusão e voto</h3>
     <label class="f"><span>Voto</span><select data-rel="voto">${REL_VOTOS.map(([v, t]) => `<option value="${v}"${r.voto === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
@@ -7018,7 +7041,7 @@ function relPDF() {
       <tr><th>Relator(es)</th><td>${r.relatores.filter(x => x.nome).map(x => h(x.nome) + (x.funcao ? ' – ' + h(x.funcao) : '')).join('<br>') || '—'}</td></tr></tbody></table>
     ${r.historico.trim() ? `<h2>1. Histórico</h2>${p(r.historico)}` : ''}
     <h2>${r.historico.trim() ? 2 : 1}. Análise do mérito</h2>${p(r.situacao)}
-    ${its.length ? `<table class="q"><thead><tr><th style="width:4%">Nº</th><th style="width:18%">Item</th><th>Observação</th><th style="width:14%">Situação</th><th style="width:24%">Item a alterar</th></tr></thead><tbody>${its.map((x, i) => `<tr><td class="c">${i + 1}</td><td>${h(x.item)}</td><td>${h(x.obs)}</td><td class="c">${h(x.sit)}</td><td>${h(x.alterar)}</td></tr>`).join('')}</tbody></table>` : ''}
+    ${its.length ? `<table class="q"><thead><tr><th style="width:4%">Nº</th><th style="width:18%">Item</th><th>Observação</th><th style="width:14%">Situação</th><th style="width:20%">Item a alterar</th><th style="width:8%">Página</th></tr></thead><tbody>${its.map((x, i) => `<tr><td class="c">${i + 1}</td><td>${h(x.item)}</td><td>${h(x.obs)}</td><td class="c">${h(x.sit)}</td><td>${h(x.alterar)}</td><td class="c">${h(x.pagina||'')}</td></tr>`).join('')}</tbody></table>` : ''}
     <h2>${r.historico.trim() ? 3 : 2}. Voto</h2>${p(relVotoTexto(r))}${p(r.obsFinal)}
     <p class="dt">${h(I.cidade || 'Belo Horizonte')}${data ? ', ' + data : ''}.</p>
     ${r.relatores.filter(x => x.nome).map(x => `<div class="ass"><div class="ln"></div>${h(x.nome)}${x.funcao ? '<br><span>' + h(x.funcao) + '</span>' : ''}</div>`).join('')}`;

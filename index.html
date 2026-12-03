@@ -3469,7 +3469,7 @@ const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const h = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const G = window.PPCG;
 const KEY = 'ppc-grad-rascunho-v1', KEY_ANT = 'ppc-grad-rascunho-anterior';
-const VERSAO = '3.0', VERSAO_DATA = '03/12/2026', VERSAO_TAG = 'beta';
+const VERSAO = '3.1', VERSAO_DATA = '03/12/2026', VERSAO_TAG = 'beta';
 window.PPCG_VERSAO = VERSAO;
 window.PPCG_QR = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAN4AAADeAQAAAAB6HIMaAAAB2UlEQVR42u2YsY0dMQxEn44Cfih14FL4Ozu4JHegLcUFGOCGH+BiHGjvHNmODDAwowWUcAdPoyGb+G1db/yh/h/+/fBsrbXOcU06R+fo0Fpr7VnyV1wS53s/G8D5DpikKKgtCge3IIfATUvhFlh41sXE+/m0OF6zMrcf2ko5liTwHKqqLQqXtAG4GZBMUlESjtYa53uHDuCcz6u1NkuSsCsATzxxfVRdEgJpWSAJMC1GzW5JkJSQQznEkAIrrC24tLbfWrjCS2q7Dw8FbSKt13SgzcO+P6v6Laa1vxO3cCt6y962Lbwm0romHV6Ta3K1mtqiwILEEyywqOwJDuRYFm73jSOpm2oSfwTA68vXqz1NCzxrphqt/ZZtHwMY2j5Wk4S824Oxcqwci7GgZreY1n4adnQ0LZVNjJIFQA4xlrRM636La5KA51ib2MRzqGq3b0CHjifO2R5xW+41q046Q4mDM8RQjrWTWM1bBux8e6fxuHmuSMLQDrcd/xx2FN7Pojlhrzs2CVthK5pvf828DN2zww2DZ919wh7K1p7Otv1m7e3Hjl4WJGRFbfvn1+PHZHx7TsS6403JbgV7I2qBJT2B46GC2+ZPv90+sOxjFVaS2/Z/k//PDn8ChwObI4H49CsAAAAASUVORK5CYII=';
 const AUTOR = { nome: 'Prof. Alexandre Rodrigues Farias', linkedin: 'https://www.linkedin.com/in/alexandre-rodrigues-farias' };
@@ -6978,15 +6978,33 @@ function relSugereSituacao() {
   const sec = G.resumoSecoes(ISS).filter(r => r.issues.length).sort((a, b) => b.issues.length - a.issues.length).slice(0, 4).map(r => r.nome);
   return `Trata-se do Projeto Pedagógico do Curso de ${I.curso || '(curso não informado)'}${I.campus ? ', Campus ' + I.campus : ''}, ${I.tipo === 'reestruturacao' ? 'em reestruturação' : 'para implantação'}, com ${P.disciplinas.filter(d => d.nome).length} disciplinas distribuídas em ${C.nP} períodos. A conferência automática com as normas institucionais e nacionais apontou ${e.length} pendência(s) e ${w} aviso(s)${sec.length ? ', concentrados em: ' + sec.join('; ') : ''}. A análise do mérito segue no quadro abaixo.`;
 }
+function relItemAlterarGrad(i, secNome) {
+  const campoM = String(i.campo || '').match(/^bind:textos\.(\w+)/);
+  if (campoM) {
+    const tEntry = G.TEXTOS.find(t => t[0] === campoM[1]);
+    if (tEntry) {
+      const titulo = tEntry[1] || '';
+      const numM = titulo.match(/^(\d[\d.]*)/);
+      if (numM) return 'Seção ' + numM[1];
+    }
+  }
+  if (i.ref && i.sec === 'disc') {
+    const disc = (P.disciplinas || []).find(x => x.id === i.ref);
+    if (disc && disc.nome) return disc.nome;
+  }
+  if (i.ref && i.sec === 'eixos') {
+    const eixo = (P.eixos || []).find(x => x.id === i.ref);
+    if (eixo && eixo.nome) return eixo.nome;
+  }
+  return secNome || '';
+}
 function relAtualizar(manter) {
   const r = P.parecer || (P.parecer = relNovo()), velhos = manter ? (r.itens || []).filter(x => x.manual) : [];
   const auto = [];
   G.resumoSecoes(ISS).filter(s => s.issues.length).forEach(s => {
-    const pg = (((P.meta || {}).paginas) || {})[s.k] || 0;
     s.issues.forEach(i => {
-      const itemRef = G.itemAlvoGrad ? G.itemAlvoGrad(i.fonte || '') : '';
-      const partes = [itemRef, pg ? 'p. ' + pg : ''].filter(Boolean);
-      auto.push({ id: G.uid(), incl: i.sev === 'erro', grupo: s.nome, item: s.nome, obs: i.msg, sit: i.sev === 'erro' ? 'Não atende' : 'Verificar', alterar: partes.join(' · '), manual: false });
+      const itemRef = relItemAlterarGrad(i, s.nome);
+      auto.push({ id: G.uid(), incl: true, grupo: s.nome, item: s.nome, obs: i.msg, sit: i.sev === 'erro' ? 'Não atende' : 'Verificar', alterar: itemRef, manual: false });
     });
   });
   r.itens = auto.concat(velhos);

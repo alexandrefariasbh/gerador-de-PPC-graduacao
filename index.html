@@ -3058,6 +3058,7 @@ const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const h = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const G = window.PPCG;
 const KEY = 'ppc-grad-rascunho-v1', KEY_ANT = 'ppc-grad-rascunho-anterior';
+const KEYS = { proponente: KEY, analise: 'ppc-grad-analise-v1' };
 const VERSAO = '2.9', VERSAO_DATA = '02/12/2026', VERSAO_TAG = 'beta';
 window.PPCG_VERSAO = VERSAO;
 window.PPCG_QR = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAN4AAADeAQAAAAB6HIMaAAAB2UlEQVR42u2YsY0dMQxEn44Cfih14FL4Ozu4JHegLcUFGOCGH+BiHGjvHNmODDAwowWUcAdPoyGb+G1db/yh/h/+/fBsrbXOcU06R+fo0Fpr7VnyV1wS53s/G8D5DpikKKgtCge3IIfATUvhFlh41sXE+/m0OF6zMrcf2ko5liTwHKqqLQqXtAG4GZBMUlESjtYa53uHDuCcz6u1NkuSsCsATzxxfVRdEgJpWSAJMC1GzW5JkJSQQznEkAIrrC24tLbfWrjCS2q7Dw8FbSKt13SgzcO+P6v6Laa1vxO3cCt6y962Lbwm0romHV6Ta3K1mtqiwILEEyywqOwJDuRYFm73jSOpm2oSfwTA68vXqz1NCzxrphqt/ZZtHwMY2j5Wk4S824Oxcqwci7GgZreY1n4adnQ0LZVNjJIFQA4xlrRM636La5KA51ib2MRzqGq3b0CHjifO2R5xW+41q046Q4mDM8RQjrWTWM1bBux8e6fxuHmuSMLQDrcd/xx2FN7Pojlhrzs2CVthK5pvf828DN2zww2DZ919wh7K1p7Otv1m7e3Hjl4WJGRFbfvn1+PHZHx7TsS6403JbgV7I2qBJT2B46GC2+ZPv90+sOxjFVaS2/Z/k//PDn8ChwObI4H49CsAAAAASUVORK5CYII=';
@@ -6164,11 +6165,19 @@ function anSteps() {
   window.STEPS_A = temPPC ? [...painel, ...AN_BASE] : [...painel, AN_BASE[0], AN_BASE[2]];
 }
 anSteps();
-const anSit = k => (G.SITUACOES ? (G.SITUACOES.find(x => x[0] === k) || [, '—'])[1] : '—');
+const anSit = k => ((G.SITUACOES || []).find(x => x[0] === k) || [, '—'])[1];
 const anCls = k => ({ pendente: 'e', ajustar: 'w', conforme: 'o', na: '' })[k] || '';
 const anTemPPC = () => !!(P && P.analise);
+
+const VOTOS_AN = G.VOTOS || [
+  ['favoravel', 'Favorável à aprovação do Projeto Pedagógico de Curso.'],
+  ['ressalvas', 'Favorável à aprovação, condicionada ao atendimento dos itens apontados neste parecer.'],
+  ['diligencia', 'Pela conversão em diligência, para que a coordenação atenda aos itens apontados.'],
+  ['contrario', 'Contrário à aprovação do Projeto Pedagógico de Curso.'],
+  ['outro', 'Outro (redigir abaixo)']
+];
 const anRelatores = () => { const K = (P.analise && P.analise.cabecalho) || {}; if (Array.isArray(K.relatores)) return K.relatores; const v = String(K.relator || '').trim(); return v ? v.split(/\s*;\s*/).filter(Boolean) : []; };
-const anResumo = () => P && P.analise ? (G.analiseResumo ? G.analiseResumo(P.analise) : { pendencias: 0, ajustes: 0, obs: 0 }) : { pendencias: 0, ajustes: 0, obs: 0 };
+const anResumo = () => P && P.analise ? G.analiseResumo(P.analise) : { pendencias: 0, ajustes: 0, obs: 0 };
 
 // ---- acesso ----
 window.ANALISE_AUTH = async function (u) {
@@ -6182,19 +6191,19 @@ window.ANALISE_AUTH = async function (u) {
   else { header(); if (MODE === 'analise') render(); }
 };
 window.ANALISE_BTN_EXTRA = () => (AN.relator && MODE !== 'analise')
-  ? `<button class="tb" id="bCamara" title="Área restrita: análise de PPC pela Relatoria">${IC.camara || '⚖'}<span>Relatoria</span></button>` : '';
+  ? `<button class="tb" id="bCamara" title="Área restrita: análise de PPC pela Relatoria">${IC.camara}<span>Relatoria</span></button>` : '';
 window.ANALISE_HDR = () => {
   const r = anResumo();
   return `<span class="anchip" title="Você está na área de análise da Relatoria">● Relatoria${AN.relator && AN.relator.nome ? ' · ' + h(AN.relator.nome) : ''}</span>`
     + (anTemPPC() ? `<span class="pill ${r.pendencias ? 'e' : 'o'}">${r.pendencias} pendência${r.pendencias === 1 ? '' : 's'}</span> <span class="pill w">${r.ajustes} ajuste${r.ajustes === 1 ? '' : 's'}</span>` : '')
-    + `<button class="tb" id="bAImp">${IC.importar || '📥'}<span>Importar um novo PPC</span></button>`
-    + `<button class="tb" id="bAVer"${anTemPPC() ? '' : ' disabled'}>${IC.prev || '👁'}<span>Visualizar PPC em análise</span></button>`
-    + `<button class="tb" id="bAPend"${anTemPPC() ? '' : ' disabled'} title="O PPC com os apontamentos destacados em amarelo, para salvar em PDF">${IC.validar || '📋'}<span>PPC comentado</span></button>`
-    + `<button class="tb" id="bASalvar"${anTemPPC() ? '' : ' disabled'}>${IC.salvar || '💾'}<span>Salvar análise${AN.sujo ? ' •' : ''}</span></button>`
-    + `<button class="tb" id="bAEquipe" title="Trabalhar no mesmo parecer com outros relatores, ao mesmo tempo.">${IC.equipe || '👥'}<span>Equipe</span></button>`
-    + `<button class="tb" id="bAFechar"${anTemPPC() ? '' : ' disabled'} title="Encerra a análise atual e deixa a Câmara pronta para um novo PPC">${IC.branco || '🗑'}<span>Fechar análise</span></button>`
-    + `<button class="tb pri" id="bAGerar"${anTemPPC() ? '' : ' disabled'}>${IC.gerar || '📄'}<span>Prévia do parecer</span></button>`
-    + `<button class="tb" id="bASair" title="Volta para a área do professor, no gerador de PPC. A análise fica salva neste navegador.">${IC.sair || '←'}<span>Sair da Relatoria</span></button>`;
+    + `<button class="tb" id="bAImp">${IC.importar}<span>Importar um novo PPC</span></button>`
+    + `<button class="tb" id="bAVer"${anTemPPC() ? '' : ' disabled'}>${IC.prev}<span>Visualizar PPC em análise</span></button>`
+    + `<button class="tb" id="bAPend"${anTemPPC() ? '' : ' disabled'} title="O PPC com os apontamentos destacados em amarelo, para salvar em PDF">${IC.validar}<span>PPC comentado</span></button>`
+    + `<button class="tb" id="bASalvar"${anTemPPC() ? '' : ' disabled'}>${IC.salvar}<span>Salvar análise${AN.sujo ? ' •' : ''}</span></button>`
+    + `<button class="tb" id="bAEquipe" title="Trabalhar no mesmo parecer com outros relatores, ao mesmo tempo. A equipe da Câmara é independente da equipe do gerador de PPC.">${IC.equipe}<span>Equipe</span></button>`
+    + `<button class="tb" id="bAFechar"${anTemPPC() ? '' : ' disabled'} title="Encerra a análise atual e deixa a Câmara pronta para um novo PPC">${IC.branco}<span>Fechar análise</span></button>`
+    + `<button class="tb pri" id="bAGerar"${anTemPPC() ? '' : ' disabled'}>${IC.gerar}<span>Prévia do parecer</span></button>`
+    + `<button class="tb" id="bASair" title="Volta para a área do professor, no gerador de PPC. A análise fica salva neste navegador.">${IC.sair}<span>Sair da Relatoria</span></button>`;
 };
 window.ANALISE_HDRCLICK = function (id) {
   if (id === 'bCamara') { anEntrar(); return true; }
@@ -6202,9 +6211,9 @@ window.ANALISE_HDRCLICK = function (id) {
   if (id === 'bAPend') { anAbrirComentado(); return true; }
   if (id === 'bASalvar') { anSalvarJson(); return true; }
   if (id === 'bAFechar') { anFechar(); return true; }
-  if (id === 'bAEquipe') { colabAbrir && colabAbrir(); return true; }
+  if (id === 'bAEquipe') { colabAbrir(); return true; }
   if (id === 'bAImp') { $('#fImportar').click(); return true; }
-  if (id === 'bAVer') { abrirPreviaViva && abrirPreviaViva(); return true; }
+  if (id === 'bAVer') { abrirPreviaViva(); return true; }
   if (id === 'bAGerar') { anPdf(); return true; }
   if (id === 'bASair') { anSair(); return true; }
   return false;
@@ -6214,21 +6223,21 @@ window.ANALISE_TITULO = () => {
   const t = $('#hdrTitulo'); if (!t) return;
   const camara = MODE === 'analise';
   if (camara) {
-    t.innerHTML = 'Gerador de Parecer<br><small style="font-size:0.65em;font-weight:400;letter-spacing:.05em">Relatoria – Graduação</small>';
+    t.innerHTML = 'Gerador de Parecer<br><small style="font-size:0.65em;font-weight:400;letter-spacing:.05em">Relatoria – EPTNM</small>';
   } else {
-    t.innerHTML = TIT_GRAD;
+    t.innerHTML = 'GERADOR DE PROJETO PEDAGÓGICO';
   }
   const eb = document.querySelector('header .eyebrow');
   if (eb) eb.textContent = camara ? 'Relatoria · Diretoria de Graduação' : 'Diretoria de Graduação';
-  document.title = camara ? 'Gerador de Parecer – Relatoria – Graduação' : TIT_GRAD;
+  document.title = camara ? 'Gerador de Parecer – Relatoria – Graduação' : 'GERADOR DE PROJETO PEDAGÓGICO';
 };
 window.ANALISE_REVALIDA = () => {
-  if (typeof CMT !== 'undefined') CMT.html = '';
-  ISS = anTemPPC() && G.validar ? G.validar(P) : [];
+  CMT.html = '';
+  ISS = anTemPPC() ? G.validar(P) : [];
   anSteps();
   $('#hdrStatus').innerHTML = '';
-  $('#hdrCurso').textContent = anTemPPC() ? (P.id.curso || P.id.denominacao || 'PPC sem nome') : 'Nenhum PPC aberto';
-  header(); renderNav && renderNav();
+  $('#hdrCurso').textContent = anTemPPC() ? (P.id.denominacao || 'PPC sem nome') : 'Nenhum PPC aberto';
+  header(); renderNav();
 };
 window.NAV_TOPO_ANALISE = () => {
   if (MODE !== 'analise') return '';
@@ -6237,19 +6246,21 @@ window.NAV_TOPO_ANALISE = () => {
 };
 function anEntrar() {
   if (!AN.relator) return toast('Área restrita aos relatores da Relatoria.');
-  try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { }
+  try { localStorage.setItem(KEYS[MODE], JSON.stringify(P)); } catch (e) { }
   MODE = 'analise';
-  AN.salvo = (function(){ try { const s = localStorage.getItem(KEY); if (s) { const o = JSON.parse(s); if (o && o.meta && o.meta.formato === 'ppc-grad') return migrate(o); } } catch(e){} return null; })();
-  P = novo(); selDisc = null; AN.pid = null;
+  AN.salvo = load();           // fica disponível para retomar, mas a Câmara abre sempre limpa
+  P = G.novoProjeto(); G.hidratar(P);
+  selDisc = null; compararCom = null; AN.pid = null;
   anSteps();
   step = 'a_projeto';
   if (CO.B && AN.relator) { anLista(); if (!AN.cadastrados) CO.B.get('relatores').then(v => { AN.cadastrados = Object.values(v || {}).map(x => (x && x.nome) || '').filter(Boolean).sort((a, b) => a.localeCompare(b, 'pt')); render(); }).catch(() => { AN.cadastrados = []; }); }
-  render(); window.scrollTo(0, 0);
+  render(); window.scrollTo(0, 0); stat('etapa/analise', 'Abriu a área da Câmara');
 }
+// encerra a análise atual e deixa a Câmara pronta para outro PPC
 function anFechar() {
   if (!anTemPPC()) return;
   if (AN.sujo) return modal(`<h3>Fechar a análise</h3>
-    <p>Há alterações não salvas em <b>${h((P.id && (P.id.curso || P.id.denominacao)) || 'PPC sem nome')}</b>. Ao fechar, a Câmara fica em branco, pronta para importar outro PPC.</p>
+    <p>Há alterações não salvas em <b>${h((P.id && P.id.denominacao) || 'PPC sem nome')}</b>. Ao fechar, a Câmara fica em branco, pronta para importar outro PPC.</p>
     <div class="row" style="margin-top:14px;gap:8px;justify-content:flex-end">
       <button class="ghost" data-mact="cancelar">Cancelar</button>
       <button class="ghost" data-act="aFecharSem">Fechar sem salvar</button>
@@ -6258,194 +6269,469 @@ function anFechar() {
 }
 function anZerar() {
   modal('');
-  P = migrate(novo()); AN.pid = null; AN.salvo = null; AN.sujo = false; selDisc = null;
-  if (typeof CMT !== 'undefined') CMT.html = '';
-  try { localStorage.removeItem(KEY + '-analise'); } catch (e) { }
+  P = migrate(G.novoProjeto()); G.hidratar(P);
+  AN.pid = null; AN.salvo = null; AN.sujo = false; compararCom = null; selDisc = null; CMT.html = '';
+  try { localStorage.removeItem(KEYS.analise); } catch (e) { }
   anSteps(); step = 'a_projeto'; render(); window.scrollTo(0, 0);
   toast('Análise encerrada. A Câmara está pronta para um novo PPC.');
 }
+
 function anSair(silencioso) {
   if (MODE !== 'analise') return;
-  try { localStorage.setItem(KEY + '-analise', JSON.stringify(P)); } catch (e) { }
+  try { localStorage.setItem(KEYS.analise, JSON.stringify(P)); } catch (e) { }
   MODE = 'proponente';
-  let salvo = null; try { const s = localStorage.getItem(KEY); if (s) { const o = JSON.parse(s); if (o && o.meta && o.meta.formato === 'ppc-grad') salvo = migrate(o); } } catch (e) { }
-  P = salvo || novo();
-  selDisc = null; step = steps()[0][0];
+  const salvo = load();
+  P = salvo || G.novoProjeto();
+  if (!salvo) G.hidratar(P);
+  selDisc = null; compararCom = null; step = steps()[0][0];
   render(); window.scrollTo(0, 0);
   if (!silencioso) toast('Você saiu da Relatoria. A análise fica salva neste navegador.');
 }
+
+// ---- abrir o PPC a analisar ----
 function anCarrega(pr, origem, semSync) {
   P = migrate(pr);
-  if (G.analiseSincroniza) {
-    if (!semSync || !P.analise) P.analise = G.analiseSincroniza(P, P.analise);
-    if (origem && P.analise && !P.analise.cabecalho.origem) P.analise.cabecalho.origem = origem;
-  } else {
-    if (!P.analise) P.analise = { cabecalho: { titulo: 'PARECER', numero: '', orgao: 'Diretoria de Graduação – UFCIMG', processo: '', interessado: '', origem: origem || '', reuniao: '', data: new Date().toISOString().slice(0,10), relatores: [], assunto: '' }, historico: '', situacao: '', conclusao: { voto: 'favoravel', texto: '' }, assinaturas: [], normas: [], secoes: [], mostrarCabecalho: true, mostrarHistorico: true, mostrarNormas: false, mostrarSituacao: true, mostrarAnalise: true, mostrarConclusao: true, mostrarAssinaturas: true, local: 'Belo Horizonte', meta: {} };
-    if (P.analise && origem && !P.analise.cabecalho.origem) P.analise.cabecalho.origem = origem;
-  }
-  ISS = G.validar ? G.validar(P) : [];
+  if (!semSync || !P.analise) P.analise = G.analiseSincroniza(P, P.analise);
+  if (origem && !P.analise.cabecalho.origem) P.analise.cabecalho.origem = origem;
+  ISS = G.validar(P);
+  if (!String(P.analise.situacao || '').trim()) P.analise.situacao = anSugestaoSituacao();
+  { const K = P.analise.cabecalho; if (!Array.isArray(K.relatores) || !K.relatores.length) { const eu = (AN.relator && AN.relator.nome) || (CO.user && CO.user.nome) || ''; K.relatores = K.relator ? String(K.relator).split(/\s*;\s*/).filter(Boolean) : (eu ? [eu] : []); } }
   AN.pid = null;
-  step = 'a_relatorio'; AN.sujo = false; window.scrollTo(0, 0);
-  toast('PPC aberto para análise. Verifique os apontamentos e ajuste o parecer.');
+  step = 'a_relatorio'; touch(true); window.scrollTo(0, 0);
+  toast('PPC aberto para análise. A verificação automática já preencheu os itens; edite à vontade.');
 }
 window.ANALISE_IMPORTOU = (pr, ext) => { anCarrega(pr, ext === 'pdf' ? 'Arquivo PDF' : 'Arquivo Word'); };
 window.ANALISE_ABRIU = o => { anCarrega(o, 'Arquivo do gerador (.json)'); };
 
+// ---- telas ----
+// quem está na Câmara e quem compartilha o PPC em análise
 function vAEquipe() {
   const eu = (CO.user && CO.user.email) || '';
   const online = new Set(Object.values(CO.pres || {}).map(x => String((x && x.email) || '').toLowerCase()));
   const cad = AN.cadastrados || [];
+  const meus = (AN.lista || []).filter(([, x]) => x && x.meta);
+  const doPPC = anTemPPC() ? meus.filter(([, x]) => G.norm((x.meta.curso || '')) === G.norm(P.id.denominacao || '')) : [];
   const linha = (nome, email, marca) => `<tr><td><b>${h(nome || '—')}</b>${email ? `<div class="muted" style="font-size:12px">${h(email)}</div>` : ''}</td>
     <td>${online.has(String(email || '').toLowerCase()) ? '<span class="pill o">na Câmara agora</span>' : '<span class="muted">—</span>'}</td>
     <td class="muted" style="font-size:12.5px">${marca || ''}</td></tr>`;
+  // Membros cadastrados manualmente na Câmara (além dos relatores do Firebase)
+  // Sincroniza com P.analise para persistência no JSON salvo
   if (!AN.membrosExtra && P && P.analise && Array.isArray(P.analise.membrosExtra)) AN.membrosExtra = P.analise.membrosExtra;
   const membrosExtra = AN.membrosExtra || [];
-  return `<h2>Equipe da Câmara</h2><p class="lead">Os relatores cadastrados na Relatoria da Diretoria de Graduação.</p>
-  <div class="card"><h3>Relatores cadastrados</h3>
-    <p class="g">Só estes nomes abrem a Relatoria. A inclusão e a exclusão são feitas pela administração do gerador, no Firebase.</p>
-    ${cad.length ? `<table class="t"><thead><tr><th>Relator</th><th style="width:150px">Situação</th><th style="width:230px"></th></tr></thead><tbody>
+  // Membros que entraram via link do Parecer compartilhado (armazenados em AN.membrosParecer, independente de CO.membros)
+  const membrosParecer = Array.isArray(AN.membrosParecer) ? AN.membrosParecer.map((x, i) => [String(i), x]).filter(([, x]) => x && !x.removido) : [];
+  return `<h2>Equipe da Câmara</h2><p class=”lead”>Os relatores cadastrados e quem está com o PPC em análise compartilhado no painel. A Câmara tem equipe própria: ela não se confunde com a equipe que elabora o PPC no gerador.</p>
+  ${anTemPPC() ? `<div class=”card”><h3>Quem está compartilhando “${h(P.id.denominacao || 'PPC sem nome')}”</h3>
+    ${doPPC.length ? `<table class=”t”><thead><tr><th>Relator</th><th style=”width:150px”>Situação</th><th style=”width:230px”>Análise</th></tr></thead><tbody>
+      ${doPPC.map(([pid, x]) => linha(x.meta.relator, x.meta.email, (x.meta.situacaoTxt || anSit(x.meta.situacao) || 'Em análise') + (x.meta.atualizado ? ' · ' + new Date(x.meta.atualizado).toLocaleString('pt-BR') : '') + (pid === AN.pid ? ' · esta é a sua' : ''))).join('')}
+      </tbody></table>` : `<div class=”empty”>Ninguém publicou análise deste PPC ainda.${AN.relator ? ' Publique a sua em <b>Gerar o parecer</b> para que os demais relatores a vejam.' : ''}</div>`}
+    </div>` : ''}
+  <div class=”card”><h3>Relatores cadastrados</h3>
+    <p class=”g”>Só estes nomes abrem a Relatoria. A inclusão e a exclusão são feitas pela administração do gerador, no Firebase.</p>
+    ${cad.length ? `<table class=”t”><thead><tr><th>Relator</th><th style=”width:150px”>Situação</th><th style=”width:230px”></th></tr></thead><tbody>
       ${cad.map(n => linha(n, '', n === ((AN.relator && AN.relator.nome) || '') ? 'você' : '')).join('')}</tbody></table>`
-    : '<div class="empty">Não foi possível ler a lista de relatores.</div>'}
-    <div class="row" style="margin-top:10px"><button class="sm" data-act="aEquipeRec">Atualizar</button></div></div>
-  <div class="card"><h3>Membros adicionais</h3>
-    ${membrosExtra.length ? `<table class="t" style="margin-bottom:12px"><thead><tr><th>Membro</th><th style="width:150px">Cadastrado em</th><th style="width:30px"></th></tr></thead><tbody>
-      ${membrosExtra.map((m, i) => `<tr><td><b>${h(m.nome || '—')}</b>${m.email ? `<div class="muted" style="font-size:12px">${h(m.email)}</div>` : ''}</td>
-        <td class="muted" style="font-size:12px">${m.cadastradoEm ? new Date(m.cadastradoEm).toLocaleString('pt-BR') : '—'}</td>
-        <td><button class="sm ghost" data-act="aEquipeRm" data-idx="${i}" title="Remover">✕</button></td></tr>`).join('')}
-    </tbody></table>` : '<div class="empty" style="margin-bottom:10px">Nenhum membro adicional cadastrado ainda.</div>'}
-    <div class="flabel" style="margin-top:8px">Cadastrar membro manualmente</div>
-    <div class="row" style="gap:8px;margin-top:4px;flex-wrap:wrap">
-      <input id="aEquipeNome" placeholder="Nome" style="flex:2;min-width:140px">
-      <input id="aEquipeEmail" placeholder="E-mail (opcional)" type="email" style="flex:2;min-width:160px">
-      <button class="sm pri" data-act="aEquipeAdd">Adicionar</button>
+    : '<div class=”empty”>Não foi possível ler a lista de relatores.</div>'}
+    <div class=”row” style=”margin-top:10px”><button class=”sm” data-act=”aEquipeRec”>Atualizar</button></div></div>
+  <div class=”card”><h3>Membros adicionais da Câmara</h3>
+
+    ${membrosParecer.length ? `<div class=”flabel” style=”margin-bottom:6px”>Entraram via link do Parecer</div>
+    <table class=”t” style=”margin-bottom:12px”><thead><tr><th>Membro</th><th style=”width:150px”>Situação</th><th style=”width:30px”></th></tr></thead><tbody>
+      ${membrosParecer.map(([k, x]) => `<tr><td><b>${h(x.nome || emailDe(k))}</b><div class=”muted” style=”font-size:12px”>${h(emailDe(k))}</div></td>
+        <td>${online.has(String(emailDe(x.email || '') || '').toLowerCase()) ? '<span class=”pill o”>on-line agora</span>' : '<span class=”muted”>—</span>'}</td>
+        <td><button class=”sm ghost” data-act=”aEquipeRmParecer” data-idx=”${k}” title=”Remover”>✕</button></td></tr>`).join('')}
+    </tbody></table>` : ''}
+    ${membrosExtra.length ? `<div class=”flabel” style=”margin-bottom:6px”>Cadastrados manualmente</div>
+    <table class=”t” style=”margin-bottom:12px”><thead><tr><th>Membro</th><th style=”width:150px”>Cadastrado em</th><th style=”width:30px”></th></tr></thead><tbody>
+      ${membrosExtra.map((m, i) => `<tr><td><b>${h(m.nome || '—')}</b>${m.email ? `<div class=”muted” style=”font-size:12px”>${h(m.email)}</div>` : ''}</td>
+        <td class=”muted” style=”font-size:12px”>${m.cadastradoEm ? new Date(m.cadastradoEm).toLocaleString('pt-BR') : '—'}</td>
+        <td><button class=”sm ghost” data-act=”aEquipeRm” data-idx=”${i}” title=”Remover”>✕</button></td></tr>`).join('')}
+    </tbody></table>` : (!membrosParecer.length ? '<div class=”empty” style=”margin-bottom:10px”>Nenhum membro adicional cadastrado ainda.</div>' : '')}
+    <div class=”flabel” style=”margin-top:8px”>Cadastrar membro manualmente</div>
+    <div class=”row” style=”gap:8px;margin-top:4px;flex-wrap:wrap”>
+      <input id=”aEquipeNome” placeholder=”Nome” style=”flex:2;min-width:140px”>
+      <input id=”aEquipeEmail” placeholder=”E-mail (opcional)” type=”email” style=”flex:2;min-width:160px”>
+      <button class=”sm pri” data-act=”aEquipeAdd”>Adicionar</button>
     </div>
-  </div>`;
+  </div>
+  `;
 }
 
 function vAPainel() {
   const itens = AN.lista;
-  const anCls2 = k => ({ pendente: 'e', ajustar: 'w', conforme: 'o', na: '' })[k] || '';
   const linha = ([pid, x]) => {
     const m = x.meta || {};
     return `<tr><td><b>${h(m.curso || 'PPC sem nome')}</b><div class="muted" style="font-size:12px">${h(m.campus || '')}${m.numero ? ' · Relatório nº ' + h(m.numero) : ''}</div></td>
       <td>${h(m.relator || '')}<div class="muted" style="font-size:12px">${h(m.email || '')}</div></td>
-      <td class="st ${anCls2(m.situacao)}">${h(m.situacaoTxt || anSit(m.situacao) || 'Em análise')}</td>
+      <td class="st ${anCls(m.situacao)}">${h(m.situacaoTxt || anSit(m.situacao) || 'Em análise')}</td>
       <td class="muted" style="font-size:12px">${m.atualizado ? new Date(m.atualizado).toLocaleString('pt-BR') : '—'}</td>
       <td class="row" style="gap:6px"><button class="sm" data-act="aNuvemAbrir" data-id="${h(pid)}">Abrir</button>${CO.user && m.email === CO.user.email ? `<button class="sm ghost" data-act="aNuvemRm" data-id="${h(pid)}">Excluir</button>` : ''}</td></tr>`;
   };
-  return `<h2>Painel de PPCs em análise</h2><p class="lead">PPCs compartilhados entre os relatores da Diretoria de Graduação.</p>
+  return `<h2>Painel de PPCs em análise compartilhados entre os relatores</h2><p class="lead">PPCs em análise compartilhados entre os relatores. Cada relator envia a sua análise para a nuvem no fim da etapa <b>Gerar o relatório</b>; aqui todos acompanham o andamento.</p>
   <div class="card"><div class="row" style="margin-bottom:10px"><span style="flex:1" class="muted">${itens ? `${itens.length} PPC(s) em análise.` : 'Carregando…'}</span><button class="sm" data-act="aNuvemLista">Atualizar</button></div>
   ${itens && itens.length ? `<table class="t"><thead><tr><th>PPC</th><th>Relator</th><th>Situação</th><th>Atualizado</th><th></th></tr></thead><tbody>${itens.map(linha).join('')}</tbody></table>`
     : itens ? '<div class="empty">Nenhuma análise enviada à nuvem ainda.</div>' : ''}</div>`;
 }
+// ---------- PPC comentado: o próprio documento, com destaque amarelo e comentário ----------
+const CMT = { html: '', grupos: [], secoes: {}, montando: false };
+const cmtPode = () => !!(P && P.id);
+const cN = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const SEV_ROT = { erro: 'Pendência', aviso: 'Ajuste', obs: 'Observação' };
 
-function anSugestaoSituacao() {
-  if (!anTemPPC()) return '';
-  const I = P.id, nE = ISS.filter(x => x.sev === 'erro').length, nA = ISS.filter(x => x.sev === 'aviso').length;
-  const curso = I.curso || I.denominacao || 'curso de graduação';
-  const campus = I.campus ? ', do ' + (/^campus/i.test(I.campus) ? I.campus : 'Campus ' + I.campus) : '';
-  const tipo = I.tipo === 'reestruturacao' ? 'de reestruturação' : 'de implantação';
-  const abertura = `Da leitura do projeto pedagógico ${tipo} do ${curso}${campus}, verificou-se que o documento observa, em sua estrutura, as normas institucionais e nacionais aplicáveis.`;
-  if (!nE && !nA) return abertura + ' Não foram identificados itens a ajustar na verificação realizada.';
-  const quanto = nE && nA ? `${nE} ${nE===1?'item pendente':'itens pendentes'} e ${nA} ${nA===1?'ponto a verificar':'pontos a verificar'}`
-    : nE ? `${nE} ${nE===1?'item pendente':'itens pendentes'}` : `${nA} ${nA===1?'ponto a verificar':'pontos a verificar'}`;
-  return abertura + ` Remanescem, contudo, ${quanto}, relacionados no quadro a seguir, cujo atendimento compete à coordenação do curso.`;
+// um comentário por seção do PPC e, quando o apontamento é de disciplina, por disciplina
+function anGrupos() {
+  const g = new Map();
+  ISS.forEach((i, k) => {
+    const ch = (i.sec || '') + '|' + (i.ref || '');
+    if (!g.has(ch)) g.set(ch, { sec: i.sec, ref: i.ref || '', idx: [], itens: [], pg: 1, id: '' });
+    const o = g.get(ch); o.idx.push(k); o.itens.push(i);
+  });
+  return [...g.values()];
 }
 
-function anSalvarJson() {
-  if (!anTemPPC()) return toast('Abra um PPC para analisar.');
-  P.meta = Object.assign({}, P.meta, { versaoGerador: VERSAO, analiseEm: new Date().toISOString() });
-  baixar(`Analise-PPC-${slug()}.json`, JSON.stringify(P, null, 1));
-  AN.sujo = false; header();
-  toast('Análise salva no seu computador.');
-}
+const CMT_CSS = `
+.cmt-hl{background:#ffe96b !important;box-shadow:0 0 0 1.5pt #ffe96b;border-radius:2px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.cmt{border:.5pt solid #e0a800;border-left:4pt solid #e0a800;background:#fffbe6;padding:4pt 6pt;margin:5pt 0;font-family:Arial,Helvetica,sans-serif;font-size:8.5pt;line-height:1.3;color:#4a3800;break-inside:avoid;page-break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.cmt>b i{font-style:normal}
+.cmt>b{display:block;font-size:7.5pt;letter-spacing:.06em;text-transform:uppercase;color:#8a6100;margin-bottom:2pt}
+.cmt ul{margin:0;padding-left:12pt}
+.cmt li{margin:1pt 0}
+.cmt .tg{font-weight:700}
+.cmt .tg.w{color:#8a5a00}
+.cmt .tg.e{color:#a01b1b}
+.cmt-res h2{font:700 13pt/1.2 Arial,Helvetica,sans-serif;color:#1f3864;margin:0 0 2pt;text-align:center}
+.cmt-res p.l{font:9pt/1.35 Arial,Helvetica,sans-serif;color:#44546a;text-align:center;margin:0 0 10pt}
+.cmt-res table{width:100%;border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:8.5pt}
+.cmt-res th{background:#1f3864;color:#fff;padding:3pt 5pt;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.cmt-res td{border:.5pt solid #b9c4d4;padding:3pt 5pt;vertical-align:top}
+.cmt-res td.c{text-align:center;white-space:nowrap}
+@media screen{.cmt-hl{scroll-margin-top:40px}}`;
 
-function anPdf() {
-  try {
-    let html;
-    if (G.gerarAnalise) {
-      html = PPC_PDF.converter(G.gerarAnalise(P, { partes: true }), { moderno: false, titulo: 'Relatório de análise', barra: false });
-    } else {
-      html = PPC_PDF.documento({ titulo: 'Relatório de análise – ' + (P.id.curso || P.id.denominacao || 'PPC'), corpo: '<h2>Relatório de análise</h2><p>Funcionalidade disponível na próxima atualização.</p>', css: '' });
+async function anComentado() {
+  if (CMT.html) return CMT;
+  const lc = await logoCab();
+  const html = PPC_PDF.converter(G.gerarPPC(P, { partes: true }), { moderno: false, titulo: 'PPC comentado', barra: false, logoCabecalho: lc });
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const pgs = [...doc.querySelectorAll('.pg')];
+  const blocos = [];
+  pgs.forEach((pg, pi) => pg.querySelectorAll('p,td,th,h1,h2,h3,h4,li,div').forEach(el => {
+    if (el.querySelector('p,td,th,h1,h2,h3,h4,li')) return;
+    const t = cN(el.textContent); if (!t) return;
+    blocos.push({ el, t, pg: pi + 1 });
+  }));
+  const nomes = {}; G.resumoSecoes([]).forEach(r => nomes[r.k] = r.nome);
+  const achaTitulo = nome => {
+    const alvo = cN(nome); if (!alvo) return -1;
+    const num = (alvo.match(/^[\d.]+/) || [''])[0], txt = alvo.replace(/^[\d.]+\s*/, '');
+    // o documento escreve o título à sua maneira ("6.3 Programas das Disciplinas"): basta o número e a palavra-chave
+    const chave = txt.split(' ')[0] || '';
+    // o título aparece duas vezes (sumário e seção): vale a última ocorrência, que é a seção
+    const ult = f => { for (let i = blocos.length - 1; i >= 0; i--) if (f(blocos[i])) return i; return -1; };
+    let i = ult(b => b.t === alvo || (num && b.t.indexOf(num + ' ') === 0 && b.t.length < 64 && b.t.indexOf(chave) >= 0));
+    if (i < 0 && txt) i = ult(b => b.t.length < txt.length + 16 && b.t.indexOf(txt) >= 0);
+    return i;
+  };
+  const achaDisc = (sec, ref) => {
+    const d = (P.disciplinas || []).find(x => x.id === ref); if (!d) return -1;
+    const nm = cN(d.nome); if (!nm) return -1;
+    const de = Math.max(0, achaTitulo(nomes[sec] || ''));
+    // nos quadros a célula costuma vir como "Disciplina: Nome"
+    const bate = b => b.t === nm || (b.t.indexOf(nm) >= 0 && b.t.length < nm.length + 30);
+    for (let i = de; i < blocos.length; i++) if (bate(blocos[i])) return i;
+    for (let i = 0; i < blocos.length; i++) if (bate(blocos[i])) return i;
+    return -1;
+  };
+  const grupos = anGrupos();
+  grupos.forEach((g, n) => {
+    g.id = 'an-g' + n;
+    g.secNome = nomes[g.sec] || g.sec || '';
+    const d = g.ref && (P.disciplinas || []).find(x => x.id === g.ref);
+    g.onde = g.secNome + (d ? ' · ' + d.nome : '');
+    let i = g.ref ? achaDisc(g.sec, g.ref) : -1;
+    if (i < 0) i = achaTitulo(nomes[g.sec] || '');
+    // capa, folha de rosto e formatação não têm título próprio: ficam no início do documento
+    if (i < 0 && ['capa', 'ident', 'formatacao'].indexOf(g.sec) >= 0) i = 0;
+    const b = i >= 0 ? blocos[i] : null;
+    g.achou = !!b;
+    if (!b) return;
+    b.el.classList.add('cmt-hl'); b.el.id = g.id;
+    const box = doc.createElement('div');
+    box.className = 'cmt';
+    box.innerHTML = `<b>Apontamento da Relatoria — ${h(g.onde)}</b><ul>`
+      + g.itens.map(x => `<li><span class="tg ${x.sev === 'erro' ? 'e' : 'w'}">${SEV_ROT[x.sev] || 'Observação'}:</span> ${h(x.msg)}</li>`).join('') + '</ul>';
+    const pai = b.el.parentNode, cab = b.el.closest('thead');
+    // cabeçalho de quadro se repete a cada página: o comentário vai uma vez só, antes do quadro
+    if (cab && cab.closest('table') && cab.closest('table').parentNode) {
+      const tb = cab.closest('table'); tb.parentNode.insertBefore(box, tb);
     }
-    abrirPrevia(html, 'Relatório de análise – ' + (P.id.curso || P.id.denominacao || 'PPC'));
-  } catch (e) { console.error(e); toast('Erro ao montar o PDF: ' + e.message); }
+    else if (pai && /^(TR|TABLE|TBODY|THEAD)$/.test(pai.tagName)) b.el.appendChild(box);
+    else if (pai) pai.insertBefore(box, b.el.nextSibling);
+  });
+  // âncora de cada seção, para abrir o documento no ponto mesmo sem pendências
+  CMT.secoes = {};
+  Object.keys(nomes).forEach(k => {
+    const i = achaTitulo(nomes[k]);
+    if (i < 0) { if (['capa', 'ident', 'formatacao'].indexOf(k) >= 0 && blocos.length) CMT.secoes[k] = blocos[0].el.id || (blocos[0].el.id = 'an-sec-' + k); return; }
+    const el = blocos[i].el;
+    CMT.secoes[k] = el.id || (el.id = 'an-sec-' + k);
+  });
+  if (grupos.length && pgs.length) {
+    const fim = doc.createElement('div');
+    fim.className = 'pg cmt-res';
+    fim.innerHTML = `<h2>Apontamentos da Relatoria</h2>
+      <p class="l">Relação dos pontos destacados em amarelo neste documento${AN.relator && AN.relator.nome ? ' · Relator(a): ' + h(AN.relator.nome) : ''} · ${new Date().toLocaleDateString('pt-BR')}</p>
+      <table><thead><tr><th style="width:26pt" class="c">Nº</th><th style="width:150pt">Item do PPC</th><th>Apontamento</th></tr></thead><tbody>
+      ${grupos.map((g, n) => `<tr><td class="c">${n + 1}</td><td>${h(g.onde)}</td><td>${g.itens.map(x => `<span class="tg ${x.sev === 'erro' ? 'e' : 'w'}">${SEV_ROT[x.sev] || 'Observação'}:</span> ${h(x.msg)}`).join('<br>')}</td></tr>`).join('')}
+      </tbody></table>`;
+    pgs[pgs.length - 1].parentNode.appendChild(fim);
+  }
+  const st = doc.createElement('style'); st.textContent = CMT_CSS;
+  doc.head.appendChild(st);
+  CMT.html = '<!DOCTYPE html>' + doc.documentElement.outerHTML;
+  CMT.grupos = grupos;
+  return CMT;
+}
+
+// clique na pendência: abre o PPC comentado na posição correspondente
+window.ANALISE_IR_PPC = async function (k) {
+  if (!cmtPode() || CMT.montando) return;
+  const g0 = CMT.html && (CMT.grupos || []).find(x => x.idx.indexOf(k) >= 0);
+  if (!g0) { CMT.montando = true; toast('Montando o PPC comentado…'); }
+  try {
+    await anComentado();
+    const g = (CMT.grupos || []).find(x => x.idx.indexOf(k) >= 0);
+    abrirPrevia(CMT.html, 'PPC comentado' + (g && g.achou ? ' — ' + g.onde : ''), g && g.achou ? g.id : '');
+    if (!(g && g.achou)) toast('Este apontamento não tem posição fixa no documento: veja a relação na última página.');
+  } catch (e) { console.error(e); toast('Não foi possível montar o PPC comentado.'); }
+  CMT.montando = false;
+};
+// abre o PPC comentado no ponto de uma seção (usado quando não há pendências no item)
+window.PPC_VER_SECAO = async function (sec) {
+  if (!cmtPode() || CMT.montando) return;
+  if (!CMT.html) { CMT.montando = true; toast('Montando o PPC comentado…'); }
+  try {
+    await anComentado();
+    abrirPrevia(CMT.html, 'PPC comentado', CMT.secoes[sec] || '');
+  } catch (e) { console.error(e); toast('Não foi possível montar o PPC comentado.'); }
+  CMT.montando = false;
+};
+window.PPC_COMENTADO_ABRIR = () => anAbrirComentado();
+
+async function anAbrirComentado() {
+  if (!cmtPode() || CMT.montando) return;
+  if (!CMT.html) { CMT.montando = true; toast('Montando o PPC comentado…'); }
+  try { await anComentado(); abrirPrevia(CMT.html, 'PPC comentado pela Relatoria', ''); }
+  catch (e) { console.error(e); toast('Não foi possível montar o PPC comentado.'); }
+  CMT.montando = false;
 }
 
 function vAProjeto() {
   if (!anTemPPC()) {
+    let anterior = null;
+    try { anterior = JSON.parse(localStorage.getItem(KEYS.proponente) || 'null'); } catch (e) { }
     const sv = AN.salvo && AN.salvo.analise ? AN.salvo : null;
     return `<h2>PPC em análise</h2><p class="lead">A Relatoria abre sempre limpa. Use <b>Importar um novo PPC</b>, no alto da tela, para ler o projeto recebido em PDF ou Word — ou comece por uma das opções abaixo.</p>
     <div class="big">
-      <div class="card"><h3>Arquivo do projeto (.json)</h3><p>O arquivo salvo pelo gerador. É a leitura mais fiel.</p><button class="pri" data-act="aAbrirJson">Abrir .json</button></div>
-      <div class="card"><h3>Parecer em branco</h3><p>Sem leitura automática: você preenche os itens à mão. Serve para PPC digitalizado.</p><button data-act="aBranco">Começar em branco</button></div>
-      ${sv ? `<div class="card"><h3>Retomar a análise deste navegador</h3><p>Há uma análise guardada: <b>${h((sv.id && (sv.id.curso || sv.id.denominacao)) || 'PPC sem nome')}</b>.</p><div class="row"><button data-act="aRetomar">Retomar</button><button class="ghost" data-act="aDescartar">Descartar</button></div></div>` : ''}
+      <div class="card"><h3>Arquivo do projeto (.json)</h3><p>O arquivo salvo pelo gerador, enviado pela coordenação do curso, ou uma análise sua salva antes. É a leitura mais fiel.</p><button class="pri" data-act="aAbrirJson">Abrir .json</button></div>
+      <div class="card"><h3>Parecer em branco</h3><p>Sem leitura automática: o quadro vem com todos os itens do modelo e você preenche à mão. Serve para PPC digitalizado ou em formato que o gerador não consegue ler.</p><button data-act="aBranco">Começar em branco</button></div>
+      ${sv ? `<div class="card"><h3>Retomar a análise deste navegador</h3><p>Há uma análise guardada aqui: <b>${h((sv.id && sv.id.denominacao) || 'PPC sem nome')}</b>${sv.meta && sv.meta.atualizado ? ' · ' + new Date(sv.meta.atualizado).toLocaleString('pt-BR') : ''}.</p><div class="row"><button data-act="aRetomar">Retomar</button><button class="ghost" data-act="aDescartar">Descartar</button></div></div>` : ''}
+      ${anterior && anterior.id && anterior.id.denominacao ? `<div class="card"><h3>Projeto aberto no gerador</h3><p>Analisar o projeto que está na sua área de professor: <b>${h(anterior.id.denominacao)}</b>.</p><button data-act="aUsarAtual">Usar este</button></div>` : ''}
     </div>`;
   }
-  const I = P.id, r = anResumo();
-  return `<h2>PPC em análise</h2><p class="lead">Gere o parecer, publique no painel e acompanhe os apontamentos. Clique em um apontamento para ver o ponto correspondente no PPC.</p>
+  const I = P.id, C = G.calc(P), r = anResumo();
+  const forma = ({ integrada: 'Integrada', concomitante: 'Concomitância externa', subsequente: 'Subsequente' })[I.forma] || '—';
+  const row = (a, b) => `<tr><td style="width:250px" class="muted">${a}</td><td>${b || '—'}</td></tr>`;
+  return `<h2>PPC em análise</h2><p class="lead">O parecer sai aqui: gere o documento, publique no painel da Relatoria e acompanhe, logo abaixo, o resumo do projeto recebido e os apontamentos que alimentam o parecer. Clique em um apontamento para ver o ponto correspondente no PPC comentado.</p>
+  ${anSaidas()}
   <div class="sum" style="margin:18px 0 14px">
     <div class="kpi ${r.pendencias ? 'bad' : 'good'}"><div class="l">Pendências</div><div class="v">${r.pendencias}</div></div>
     <div class="kpi"><div class="l">Ajustes</div><div class="v">${r.ajustes}</div></div>
-    <div class="kpi"><div class="l">Disciplinas</div><div class="v">${(P.disciplinas||[]).length}</div></div>
+    <div class="kpi"><div class="l">Carga horária total</div><div class="v">${G.fmtN(C.hTotal)} h</div></div>
+    <div class="kpi"><div class="l">Disciplinas</div><div class="v">${P.disciplinas.length}</div></div>
   </div>
   <div class="card"><h3>Ficha de identificação</h3><table class="t"><tbody>
-    <tr><td style="width:250px" class="muted">Denominação</td><td>${h(I.curso||I.denominacao||'—')}</td></tr>
-    <tr><td class="muted">Campus</td><td>${h(I.campus||'—')}</td></tr>
-    <tr><td class="muted">Grau</td><td>${h(I.grau||'—')}</td></tr>
-    <tr><td class="muted">Tipo de projeto</td><td>${I.tipo==='reestruturacao'?'Reestruturação':'Implantação'}</td></tr>
+    ${row('Denominação', h(I.denominacao))}${row('Tipo de projeto', I.tipo === 'reestruturacao' ? 'Reestruturação' : 'Implantação')}
+    ${row('Forma de oferta', forma)}${row('Eixo tecnológico', h(I.eixo))}${row('Campus', h(I.campus))}
+    ${row('Turno / regime', h(I.turno || '—') + ' / ' + h(I.regime || '—'))}
+    ${row('Formação geral / parte específica', `${G.fmtN(C.hFG)} h / ${G.fmtN(C.hTec)} h`)}
+    ${row('Proponentes', (I.proponentes || []).filter(x => x.nome).map(x => h(`${x.nome} – ${x.funcao || 's/ função'}`)).join('<br>'))}
   </tbody></table>
-  <div class="row" style="margin-top:12px"><button class="ghost" data-act="aOutro">Encerrar esta análise</button><button class="pri" data-act="aPdf">Gerar parecer em PDF</button></div>
-  ${CO.B && AN.relator ? '<div class="row" style="margin-top:8px"><button data-act="aNuvemSalvar">' + (AN.pid ? 'Publicar de novo no painel' : 'Publicar análise no painel') + '</button></div>' : ''}
-  </div>`;
+  <div class="row" style="margin-top:12px"><button class="ghost" data-act="aOutro">Encerrar esta análise</button></div></div>
+  ${anPendencias()}`;
 }
-
+// lista das pendências que alimentam o parecer, com link para o ponto do PPC
+function anPendencias() {
+  const res = G.resumoSecoes(ISS).filter(r => r.issues.length);
+  if (!res.length) return '<div class="card"><h3>Pendências</h3><div class="okline">✓ A verificação automática não encontrou pendências neste PPC.</div></div>';
+  const bloco = r => {
+    const porDisc = new Map();
+    r.issues.forEach(i => { const k = i.ref || '_'; if (!porDisc.has(k)) porDisc.set(k, []); porDisc.get(k).push(i); });
+    const partes = [...porDisc].map(([ref, its]) => {
+      const d = ref !== '_' && P.disciplinas.find(x => x.id === ref);
+      return d ? `<details style="margin:6px 0"${porDisc.size <= 3 ? ' open' : ''}><summary>${h(d.nome)} (${d.serie}ª) — ${its.length} item(ns)</summary>${issHTML(its, { ppc: true })}</details>` : issHTML(its, { ppc: true });
+    }).join('');
+    const st = r.erros ? ['e', 'Pendente'] : ['w', 'Verificar'];
+    return `<div class="flabel" style="display:flex;gap:8px;align-items:center">${h(r.nome)} <span class="pill ${st[0]}">${st[1]}</span></div>${partes}`;
+  };
+  return `<div class="card"><h3>Pendências que geram o parecer</h3>
+    <p class="g">São estes apontamentos que o gerador leva para o quadro do parecer. <b>Clique em um item</b> para abrir o PPC na posição correspondente, com o trecho destacado em amarelo e o comentário ao lado. O documento comentado pode ser salvo em PDF pelo botão <b>PPC comentado</b>, no alto da tela.</p>
+    ${res.map(bloco).join('')}</div>`;
+}
 function vARelatorio() {
   if (!anTemPPC()) return vAProjeto();
-  const A = P.analise || {}, K = A.cabecalho || {};
-  const bind = (p, v, o) => typeof inp === 'function' ? inp('analise.' + p, v, o) : `<input value="${h(v||'')}">`;
+  const A = P.analise, K = A.cabecalho;
+  const bind = (p, v, o) => inp('analise.' + p, v, o);
   const campo = (rot, html) => `<label class="f"><span>${rot}</span>${html}</label>`;
-  return `<h2>Relatório de análise</h2><p class="lead">Preencha o parecer. O gerador propõe um texto a partir da verificação automática; reescreva o que for preciso.</p>
-  <div class="card"><h3>Identificação do parecer</h3><div class="grid">
+  const ck = (f, rot) => `<label class="ck"><input type="checkbox" data-act="aTog" data-f="${f}"${A[f] !== false ? ' checked' : ''}> ${rot}</label>`;
+  const bloco = (f, titulo, corpo, dica, cor, extra) => `<div class="card ablk${extra ? ' ' + extra : ''}${A[f] === false ? ' fora' : ''}" style="--c:${cor || '#1f3864'}"><div class="row"><h3 style="flex:1;margin:0">${titulo}</h3>${ck(f, 'incluir no parecer')}</div>
+    ${dica ? `<p class="g">${dica}</p>` : ''}${corpo}</div>`;
+  const cab = bloco('mostrarCabecalho', 'Identificação do parecer', `<div class="grid">
     ${campo('Título', bind('cabecalho.titulo', K.titulo, { ph: 'PARECER' }))}
     ${campo('Número', bind('cabecalho.numero', K.numero, { ph: 'Ex.: 12/2026' }))}
-    ${campo('Órgão', bind('cabecalho.orgao', K.orgao || 'Diretoria de Graduação – UFCIMG'))}
+    ${campo('Órgão', bind('cabecalho.orgao', K.orgao))}
     ${campo('Processo nº', bind('cabecalho.processo', K.processo, { ph: '23062.000000/2026-00' }))}
     ${campo('Interessado', bind('cabecalho.interessado', K.interessado))}
+    ${campo('Origem', bind('cabecalho.origem', K.origem, { ph: 'Departamento, campus…' }))}
+    ${campo('Reunião', bind('cabecalho.reuniao', K.reuniao, { ph: 'Ex.: 4ª Reunião Ordinária' }))}
     ${campo('Data', bind('cabecalho.data', K.data, { type: 'date' }))}
   </div>
   <div class="flabel">Relator(es)</div>
   ${anRelatores().map((x, i) => `<div class="row" style="gap:6px;margin-bottom:6px"><input data-arel="${i}" value="${h(x)}" placeholder="Nome do relator" style="flex:1"><button class="sm ghost" data-act="aRelRm" data-i="${i}" title="Remover">✕</button></div>`).join('') || '<p class="muted" style="margin:0 0 6px">Nenhum relator indicado.</p>'}
-  <button class="sm" data-act="aRelAdd">+ Relator</button>
-  ${campo('Assunto', bind('cabecalho.assunto', K.assunto, { ph: 'Projeto Pedagógico do Curso de … – Campus …' }))}</div>
-  <div class="card"><h3>Histórico</h3>${bind('historico', A.historico, { type: 'textarea', ph: 'O Projeto Pedagógico do Curso de … foi encaminhado a esta Diretoria em …' })}</div>
-  <div class="card"><h3>Situação identificada</h3>
-    <div class="row" style="gap:8px;align-items:center;margin:-2px 0 8px"><span class="muted" style="flex:1;font-size:12.5px">Texto de abertura da análise do mérito.</span><button class="sm" data-act="aSugSit">Sugerir texto</button></div>
-    ${bind('situacao', A.situacao, { type: 'textarea', ph: 'Da leitura do projeto, verificou-se que…' })}</div>
-  <div class="card"><h3>Voto</h3><div class="grid">
-    ${campo('Voto', bind('conclusao.voto', A.conclusao && A.conclusao.voto, { type: 'select', opts: [['favoravel','Favorável à aprovação'],['ressalvas','Favorável, com as alterações indicadas'],['diligencia','Retorno para ajustes (diligência)'],['desfavoravel','Desfavorável à aprovação']] }))}
+  <div class="row" style="gap:6px"><button class="sm" data-act="aRelAdd">+ Relator</button>
+    ${(AN.cadastrados || []).filter(r => !anRelatores().includes(r)).length ? `<select data-arelcad><option value="">Incluir relator cadastrado…</option>${(AN.cadastrados || []).filter(r => !anRelatores().includes(r)).map(r => `<option>${h(r)}</option>`).join('')}</select>` : ''}
+  </div>${campo('Assunto', bind('cabecalho.assunto', K.assunto, { ph: 'Projeto Pedagógico do Curso Técnico em … – Modalidade … – Campus …' }))}`, '', '#1f3864');
+  const hist = bloco('mostrarHistorico', '1. Histórico', bind('historico', A.historico, { type: 'textarea', ph: 'O Projeto Pedagógico do Curso Técnico em … foi encaminhado a esta Câmara em …' }),
+    'Como o projeto chegou à Câmara: origem, data de entrada, versões anteriores e diligências.', '#0f766e');
+  const normas = bloco('mostrarNormas', 'Normas consideradas',
+    `${(A.normas || []).map((x, i) => `<div class="row" style="gap:6px;margin-bottom:6px"><input data-anorma="${i}" value="${h(x)}" style="flex:1"><button class="sm ghost" data-act="aNormaRm" data-i="${i}" title="Remover">✕</button></div>`).join('')}
+     <button class="sm" data-act="aNormaAdd">+ Norma</button>`,
+    'Lista opcional, incluída logo após o histórico.', '#6d28d9');
+  const sev = (si, j, v) => `<select data-bind="analise.secoes.${si}.itens.${j}.sev" class="asev ${v}">
+      <option value="erro"${v === 'erro' ? ' selected' : ''}>Pendência</option>
+      <option value="aviso"${v === 'aviso' ? ' selected' : ''}>Ajuste</option>
+      <option value="obs"${v === 'obs' ? ' selected' : ''}>Observação</option></select>`;
+  const item = (it, si, j, n) => `<div class="aitem${it.estado === 'resolvido' ? ' resolvido' : ''}${it.mostrar === false ? ' fora' : ''}">
+    <div class="row" style="gap:6px;align-items:flex-start">
+      <input type="checkbox" class="aink" data-act="aTogItem" data-s="${si}" data-i="${j}"${it.mostrar !== false ? ' checked' : ''} title="Incluir no parecer">
+      ${sev(si, j, it.sev)}
+      <textarea data-bind="analise.secoes.${si}.itens.${j}.texto" rows="2" style="flex:1">${h(it.texto || '')}</textarea>
+      <span class="arow">
+        <button class="sm ghost" data-act="aiUp" data-s="${si}" data-i="${j}"${j ? '' : ' disabled'} title="Subir">▲</button>
+        <button class="sm ghost" data-act="aiDn" data-s="${si}" data-i="${j}"${j === n - 1 ? ' disabled' : ''} title="Descer">▼</button>
+        <button class="sm ghost" data-act="aiRm" data-s="${si}" data-i="${j}" title="Excluir">✕</button>
+      </span></div>
+    <details class="adet"><summary>${(it.detalhes || []).length ? (it.detalhes || []).length + ' caso(s) detalhado(s)' : 'detalhar (opcional)'}${it.origem === 'auto' && it.fonte ? ' · ' + h(it.fonte) : it.origem === 'manual' ? ' · incluído pelo relator' : ''}${it.estado === 'resolvido' ? ' · não consta mais na verificação' : ''}</summary>
+      <label class="ck" style="margin:4px 0"><input type="checkbox" data-act="aTogDet" data-s="${si}" data-i="${j}"${it.det ? ' checked' : ''}> incluir os casos no parecer</label>
+      <textarea data-adet="${si}:${j}" rows="${Math.min(8, Math.max(2, (it.detalhes || []).length + 1))}" placeholder="Um caso por linha">${h((it.detalhes || []).join('\n'))}</textarea></details>
+  </div>`;
+  const linha = (s, si, n) => s.tipo === 'grupo'
+    ? `<div class="card agrupo${s.mostrar === false ? ' fora' : ''}"><div class="row" style="gap:6px;align-items:center">
+        <input type="checkbox" class="aink" data-act="aSecTog" data-s="${si}"${s.mostrar !== false ? ' checked' : ''} title="Incluir no parecer">
+        <span class="tag">Grupo</span>
+        <input data-bind="analise.secoes.${si}.titulo" value="${h(s.titulo || '')}" style="flex:1;font-weight:700">
+        <span class="arow"><button class="sm ghost" data-act="aSecUp" data-s="${si}"${si ? '' : ' disabled'}>▲</button><button class="sm ghost" data-act="aSecDn" data-s="${si}"${si === n - 1 ? ' disabled' : ''}>▼</button><button class="sm ghost" data-act="aLinhaSob" data-s="${si}" title="Inserir linha abaixo">+</button><button class="sm ghost" data-act="aSecRm" data-s="${si}">✕</button></span>
+      </div></div>`
+    : `<div class="card asec${s.mostrar === false ? ' fora' : ''}">
+      <div class="row" style="gap:6px;align-items:center">
+        <input type="checkbox" class="aink" data-act="aSecTog" data-s="${si}"${s.mostrar !== false ? ' checked' : ''} title="Incluir no parecer">
+        <input data-bind="analise.secoes.${si}.num" value="${h(s.num || '')}" class="anum" title="Número do item no quadro">
+        <input data-bind="analise.secoes.${si}.titulo" value="${h(s.titulo || '')}" style="flex:1;font-weight:700">
+        <select data-bind="analise.secoes.${si}.situacao" class="asit ${anCls(s.situacao)}"><option value="">—</option>${(G.SITUACOES || []).map(([v, t]) => `<option value="${v}"${s.situacao === v ? ' selected' : ''}>${t}</option>`).join('')}</select>
+        <input data-bind="analise.secoes.${si}.alvo" value="${h(s.alvo || '')}" class="aalvo" placeholder="Item a alterar" title="Qual item do PPC deve ser alterado">
+        <span class="arow"><button class="sm ghost" data-act="aSecUp" data-s="${si}"${si ? '' : ' disabled'}>▲</button><button class="sm ghost" data-act="aSecDn" data-s="${si}"${si === n - 1 ? ' disabled' : ''}>▼</button><button class="sm ghost" data-act="aLinhaSob" data-s="${si}" title="Inserir linha abaixo">+</button><button class="sm ghost" data-act="aSecRm" data-s="${si}">✕</button></span>
+      </div>
+      <textarea data-bind="analise.secoes.${si}.texto" rows="2" placeholder="Texto do relator para a coluna Situação (opcional)" style="margin-top:8px">${h(s.texto || '')}</textarea>
+      ${(s.itens || []).map((it, j) => item(it, si, j, s.itens.length)).join('')}
+      <button class="sm" data-act="aiAdd" data-s="${si}" style="margin-top:6px">+ Item</button>
+    </div>`;
+  const sit = bloco('mostrarSituacao', 'Parágrafo de abertura da análise do mérito',
+    `<div class="row" style="gap:8px;align-items:center;margin:-2px 0 8px"><span class="muted" style="flex:1;font-size:12.5px">Escrito pelo relator, com as suas palavras. O gerador propõe um texto a partir do que a verificação encontrou; reescreva o que for preciso.</span><button class="sm" data-act="aSugSit" title="Refaz a sugestão a partir da verificação atual">Sugerir texto</button></div>`
+    + bind('situacao', A.situacao, { type: 'textarea', ph: 'Da leitura do projeto, verificou-se que o documento atende, em sua estrutura, às Orientações para elaboração de PPC da EPTNM, remanescendo os pontos relacionados no quadro a seguir, que devem ser ajustados pela coordenação do curso.' }),
+    'Este parágrafo abre a <b>análise do mérito</b> no parecer, logo antes do quadro de itens.', '#0e7490', 'foco');
+  const analise = `<div class="card ablk" style="--c:#b45309;background:#f6f8fb"><div class="row" style="gap:8px;flex-wrap:wrap">
+      <div style="flex:1;min-width:220px"><div class="row" style="gap:10px;align-items:center"><h3 style="margin:0">2. Análise do mérito</h3>${ck('mostrarAnalise', 'incluir no parecer')}</div>
+      <p class="g" style="margin:2px 0 0">O quadro do parecer. Desmarque o que não deve entrar; reescreva, remova ou acrescente o que for preciso. Em <b>Situação</b> fica a descrição e o que deve ser feito; em <b>Item a alterar</b>, o ponto do PPC a corrigir.</p></div>
+      <button class="sm" data-act="aSync" title="Rodar de novo a verificação sem apagar o que você escreveu">Atualizar com a verificação</button>
+      <button class="sm" data-act="aLinhaAdd">+ Linha</button>
+      <button class="sm" data-act="aGrupoAdd">+ Grupo</button>
+      <button class="sm ghost" data-act="aLimpar" title="Remover os itens que a verificação não aponta mais">Limpar resolvidos</button>
+    </div><p class="muted" style="margin:8px 0 0;font-size:12.5px">${A.meta && A.meta.sincronizado ? 'Última verificação: ' + new Date(A.meta.sincronizado).toLocaleString('pt-BR') : ''}</p></div>
+    ${(A.secoes || []).map((s, i) => linha(s, i, A.secoes.length)).join('')}`;
+  const conc = bloco('mostrarConclusao', '3. Voto da Comissão', `<div class="grid">
+    ${campo('Voto', bind('conclusao.voto', A.conclusao.voto, { type: 'select', opts: VOTOS_AN }))}
     ${campo('Local', bind('local', A.local, { ph: 'Belo Horizonte' }))}
-  </div>${bind('conclusao.texto', A.conclusao && A.conclusao.texto, { type: 'textarea', ph: 'Texto complementar do voto (opcional).' })}</div>
-  <div class="card"><h3>Assinaturas</h3>
-    ${(A.assinaturas || []).map((x, i) => `<div class="row" style="gap:6px;margin-bottom:6px"><input data-aass="${i}:nome" value="${h(x.nome || '')}" placeholder="Nome" style="flex:1"><input data-aass="${i}:cargo" value="${h(x.cargo || '')}" placeholder="Cargo" style="flex:1"><button class="sm ghost" data-act="aAssRm" data-i="${i}">✕</button></div>`).join('')}
-    <button class="sm" data-act="aAssAdd">+ Assinatura</button></div>
-  <div class="row" style="gap:8px"><button class="pri" data-act="aPdf">Gerar PDF</button><button data-act="aSalvarJson">Salvar análise (.json)</button></div>`;
+  </div>${bind('conclusao.texto', A.conclusao.texto, { type: 'textarea', ph: 'Texto complementar do voto (opcional).' })}`, '', '#b3261e');
+  const ass = bloco('mostrarAssinaturas', 'Assinaturas do parecer',
+    `${(A.assinaturas || []).map((x, i) => `<div class="row" style="gap:6px;margin-bottom:6px"><input data-aass="${i}:nome" value="${h(x.nome || '')}" placeholder="Nome" style="flex:1"><input data-aass="${i}:cargo" value="${h(x.cargo || '')}" placeholder="Cargo" style="flex:1"><button class="sm ghost" data-act="aAssRm" data-i="${i}">✕</button></div>`).join('')}
+     <button class="sm" data-act="aAssAdd">+ Assinatura</button>`, '', '#475569');
+  return `<h2>Relatório de análise</h2><p class="lead">O parecer segue o modelo da Câmara. Cada bloco, cada linha do quadro e cada apontamento tem uma caixa de seleção: o que estiver desmarcado não entra no documento.</p>
+    ${cab}${ass}${hist}${normas}${sit}${analise}${conc}`;
 }
-
-function vAComparar() {
-  return `<h2>Comparar versões</h2><p class="lead">Na reanálise, mostra o que a coordenação alterou desde a versão anterior.</p>
-  <div class="card"><p class="muted">${anTemPPC() ? 'Funcionalidade disponível para PPCs com módulo de análise completo.' : 'Nenhum PPC em análise. Use <b>Importar um novo PPC</b> para começar.'}</p></div>`;
+// saídas do parecer — ficam no alto de "PPC em análise"
+function anSaidas() {
+  const r = anResumo(), A = P.analise;
+  const secs = (A.secoes || []).filter(s => s.mostrar !== false).length;
+  return `<div class="big">
+    <div class="card"><h3>Relatório de análise</h3><p>O documento completo para levar à reunião da Relatoria.</p><div class="row"><button class="pri" data-act="aPdf">Arquivo PDF</button><button data-act="aDocx">Arquivo .docx</button></div></div>
+    ${CO.B && AN.relator ? `<div class="card"><h3>Publicar análise</h3><p>Publica a análise no painel da Câmara, para os demais relatores acompanharem. Você pode publicar de novo quantas vezes quiser.</p><button class="pri" data-act="aNuvemSalvar">${AN.pid ? 'Publicar de novo' : 'Publicar análise'}</button></div>` : ''}
+  </div>
+  <div class="card"><h3>Conferência antes de publicar</h3><ul class="chk">
+    ${[[anRelatores().length, 'Relator(es) informado(s)'],
+       [A.cabecalho.processo, 'Processo nº informado'],
+       [(typeof window.htmlParaTexto === 'function' ? window.htmlParaTexto(A.historico) : String(A.historico || '')).trim(), 'Histórico preenchido'],
+       [(typeof window.htmlParaTexto === 'function' ? window.htmlParaTexto(A.situacao) : String(A.situacao || '')).trim(), 'Situação identificada escrita'],
+       [(typeof window.htmlParaTexto === 'function' ? window.htmlParaTexto(A.conclusao.texto) : String(A.conclusao.texto || '')).trim() || (A.conclusao.voto && A.conclusao.voto !== 'outro'), 'Voto da comissão definido'],
+       [(A.assinaturas || []).some(x => x.nome), 'Assinatura com nome']]
+      .map(([ok, txt]) => `<li class="${ok ? 'ok' : 'falta'}"><span class="mk">${ok ? '✓' : '✕'}</span>${txt}</li>`).join('')}
+  </ul></div>`;
 }
-
 function vASobreRelatoria() {
-  return `<h2>Sobre a Relatoria</h2><p class="lead">Área restrita da Relatoria, dentro do gerador de PPC dos cursos de graduação da UFCIMG.</p>
-  <div class="card"><h3>O que ela faz</h3>
-  <p>A Relatoria recebe o Projeto Pedagógico de Curso encaminhado à Diretoria de Graduação, confere o projeto contra as normas e monta um <b>parecer prévio</b> no modelo institucional.</p>
-  <p><b>É um ponto de partida, não o parecer final.</b> A conferência automática encontra o que pode ser verificado por regra. A análise pedagógica é do relator.</p></div>
-  <div class="card"><h3>Autoria</h3><p>Desenvolvido por ${typeof AUTOR !== 'undefined' ? h(AUTOR.nome) : 'Alexandre Rodrigues Farias'}. Sugestões e problemas: <a href="mailto:alexandrefarias@cefetmg.br">alexandrefarias@cefetmg.br</a>.</p></div>`;
+  return `<h2>Sobre o Gerador de Parecer</h2><p class="lead">Área restrita da Relatoria, dentro do gerador de PPC dos cursos técnicos.</p>
+  <div class="card"><h3>O que ele faz</h3>
+  <p>O Gerador de Parecer recebe o Projeto Pedagógico de Curso encaminhado à Relatoria, confere o projeto contra as normas e monta um <b>parecer prévio</b> no modelo institucional: identificação, histórico, análise do mérito em quadro único e voto da comissão.</p>
+  <p><b>É um ponto de partida, não o parecer final.</b> A conferência automática encontra o que pode ser verificado por regra — campos vazios, cargas horárias, bibliografia, pré-requisitos, formatação — e nunca o mérito do projeto. A análise pedagógica, a adequação do perfil profissional, a coerência entre objetivos, matriz e ementas e o juízo sobre a oferta do curso são do relator. Leia o parecer prévio com atenção, corte o que não couber, reescreva o que precisar e acrescente o que a máquina não vê.</p>
+  <p>A conferência automática cobre as <b>Orientações para elaboração de PPC da EPTNM</b>, a <b>Res. CEPE nº 15/2022</b>, o Catálogo Nacional de Cursos Técnicos e a legislação citada em <i>Normas e documentos</i>. Ela é um ponto de partida: o relator decide o que entra no parecer.</p></div>
+  <div class="card"><h3>Como usar</h3><ol>
+    <li><b>PPC em análise:</b> abra o arquivo <code>.json</code> do gerador, o PPC em PDF ou Word, ou comece um parecer em branco.</li>
+    <li><b>Relatório de análise:</b> escreva o parecer. Cada bloco, cada linha do quadro e cada apontamento tem uma caixa de seleção; o que estiver desmarcado não entra no documento. Textos, números, situações e o item a alterar são editáveis, e você pode criar linhas e grupos.</li>
+    <li><b>Comparar versões:</b> na reanálise, mostra o que mudou desde a versão anterior.</li>
+    <li><b>Gerar o relatório:</b> parecer em PDF ou Word, arquivo <code>.json</code> da análise e envio ao painel da Câmara.</li>
+  </ol>
+  <p>No alto da tela, <b>Visualizar PPC em análise</b> abre o projeto ao lado para leitura, <b>PPC comentado</b> abre o mesmo projeto com cada apontamento destacado em amarelo e comentado no corpo do documento — para salvar em PDF e devolver à coordenação — e <b>Prévia do parecer</b> mostra o documento pronto.</p>
+  <p>O gerador de parecer não altera o PPC recebido: ele lê o projeto, destaca os pontos e escreve o parecer.</p></div>
+  <div class="card"><h3>Quem acessa</h3>
+  <p>Somente os relatores cadastrados pela administração do gerador, identificados pela conta Google. Os PPCs e os pareceres enviados ao painel ficam restritos a esse grupo. O que o relator abre do próprio computador não sai dali, a não ser que ele envie ao painel.</p></div>
+  <div class="card"><h3>Autoria</h3><p>Desenvolvido pelo ${h(AUTOR.nome)}. Sugestões e problemas, envie um e-mail para <a href="mailto:alexandrefarias@cefetmg.br">alexandrefarias@cefetmg.br</a>.</p></div>`;
 }
+function vAComparar() {
+  if (!anTemPPC()) return `<h2>Comparar versões</h2><p class="lead">Na reanálise, mostra o que a coordenação alterou desde a versão anterior. Importe um PPC para usar este recurso.</p>
+  <div class="card"><p class="muted">Nenhum PPC em análise. Use <b>Importar um novo PPC</b>, no alto da tela, para começar.</p></div>`;
+  const g = (P.analise.secoes || []).find(x => x.tipo === 'grupo' && /compara/i.test(x.titulo || ''));
+  const cab = `<h2>Comparar versões</h2><p class="lead">Na reanálise, mostra o que a coordenação alterou desde a versão anterior. A versão anterior pode vir em <b>.json</b>, <b>PDF</b> ou <b>Word</b>.</p>
+  <div class="card"><div class="row"><span style="flex:1" class="muted">${compararCom ? 'Versão anterior carregada: <b>' + h((compararCom.id && compararCom.id.denominacao) || 'PPC sem nome') + '</b>' : 'Nenhuma versão anterior carregada.'}</span>
+    <button class="sm" data-act="cmp">Abrir versão anterior (.json, PDF ou Word)</button>${compararCom ? '<button class="sm ghost" data-act="cmpRm">Fechar</button>' : ''}</div></div>`;
+  if (!compararCom) return cab;
+  const itens = G.analiseComparacao ? G.analiseComparacao(P, migrate(JSON.parse(JSON.stringify(compararCom)))) : [];
+  const quadro = `<div class="card"><div class="row"><h3 style="flex:1;margin:0">O que mudou</h3>
+      <button class="sm pri" data-act="aCmpLevar">${g ? 'Atualizar no parecer' : 'Levar para o parecer'}</button></div>
+    <p class="g">Estes itens entram no parecer como um grupo próprio, <b>Comparação com a versão anterior</b>, e lá podem ser reescritos, removidos ou desmarcados como qualquer outro.</p>
+    <ul class="iss">${itens.map(i => `<li class="aviso"><span>▲</span><span class="m">${h(i.texto)}${i.detalhes.length ? `<div class="muted" style="font-size:12.5px;margin-top:2px">${i.detalhes.slice(0, 6).map(h).join(' · ')}${i.detalhes.length > 6 ? ' …' : ''}</div>` : ''}</span></li>`).join('')}</ul></div>`;
+  return cab + quadro + `<div class="card"><h3>Detalhamento</h3>${vCComparar().replace(/^[\s\S]*?<\/p>/, '').replace(/<div class="card"><div class="row"><span style="flex:1"[\s\S]*?<\/div><\/div>/, '')}</div>`;
+}
+const tutParHTML = () => TUTORIAL_PAR ? TUTORIAL_PAR.corpo.replace(/src="img\/([^"]+)"/g, (m, f) => `src="data:image/jpeg;base64,${TUTORIAL_PAR.img[f] || ''}"`) : '';
+function vATutorial() {
+  if (!TUTORIAL_PAR) return '<h2>Tutorial</h2><div class="card empty">Tutorial indisponível nesta cópia.</div>';
+  return `<div class="row" style="gap:8px;justify-content:flex-end;margin-bottom:10px"><button class="pri" data-act="aTutPdf">Baixar o tutorial em PDF</button></div><div class="card" style="padding:24px 28px"><style>${TUTORIAL_PAR.css}</style><div class="tut" style="margin:0 auto">${tutParHTML()}</div></div>`;
+}
+async function tutorialParecerPDF() {
+  if (/^https?:/.test(location.protocol)) {
+    try { const r = await fetch('Tutorial-Gerador-Parecer.pdf'); if (r.ok) return baixar('Tutorial-Gerador-Parecer.pdf', await r.blob()); } catch (e) { }
+  }
+  const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Tutorial do Gerador de Parecer</title><style>@page{size:A4;margin:16mm 15mm}body{margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}${TUTORIAL_PAR.css}</style></head><body><div class="tut">${tutParHTML()}</div></body></html>`;
+  abrirPrevia(html, 'Tutorial do Gerador de Parecer');
+}
+window.VIEWS_EXTRA = { tutorial: vATutorial, a_painel: vAPainel, a_equipe: vAEquipe, a_projeto: vAProjeto, a_relatorio: vARelatorio, a_comparar: vAComparar, a_gerar: vAProjeto, sobre_relatoria: vASobreRelatoria, sobre: vASobreRelatoria };
 
-// Nuvem — painel da Relatoria
+// ---- nuvem ----
 async function anLista() {
   if (!CO.B || !AN.relator) return;
   try { const v = await CO.B.get('relatorias-grad'); AN.lista = Object.entries(v || {}).sort((a, b) => ((b[1].meta || {}).atualizado || 0) - ((a[1].meta || {}).atualizado || 0)); }
@@ -6456,13 +6742,13 @@ async function anNuvemSalvar() {
   if (!CO.B || !AN.relator || !anTemPPC()) return;
   const A = P.analise, pid = AN.pid || CO.B.chave();
   const meta = {
-    curso: (P.id.curso || P.id.denominacao || 'PPC sem nome'), campus: P.id.campus || '', numero: (A && A.cabecalho && A.cabecalho.numero) || '',
-    relator: (A && A.cabecalho && A.cabecalho.relator) || (CO.user && CO.user.nome) || '', email: (CO.user && CO.user.email) || '',
+    curso: P.id.denominacao || 'PPC sem nome', campus: P.id.campus || '', numero: A.cabecalho.numero || '',
+    relator: A.cabecalho.relator || (CO.user && CO.user.nome) || '', email: (CO.user && CO.user.email) || '',
     situacao: anResumo().pendencias ? 'pendente' : 'conforme', atualizado: Date.now()
   };
   try {
     await CO.B.set('relatorias-grad/' + pid, { meta, projeto: JSON.stringify(P) });
-    AN.pid = pid; toast('Análise enviada para o painel da Câmara.'); anLista(); render();
+    AN.pid = pid; toast('Análise enviada para o painel da Relatoria.'); anLista(); render();
   } catch (e) { toast('Não foi possível enviar: ' + e.message); }
 }
 async function anNuvemAbrir(pid) {
@@ -6472,35 +6758,102 @@ async function anNuvemAbrir(pid) {
   } catch (e) { toast('Não foi possível abrir: ' + e.message); }
 }
 
-// Ações da Relatoria
+// ---- documentos ----
+function anDocx() { if (!G.gerarAnalise) return toast('Geração de relatório não disponível nesta versão.'); try { baixar(`Relatorio-analise-${slug()}.docx`, G.gerarAnalise(P)); } catch (e) { console.error(e); toast('Erro ao gerar o relatório: ' + e.message); } }
+function anPdf() {
+  try {
+    const html = PPC_PDF.converter(G.gerarAnalise(P, { partes: true }), { moderno: false, titulo: 'Relatório de análise', barra: false });
+    abrirPrevia(html, 'Relatório de análise – ' + (P.id.denominacao || 'PPC'));
+  } catch (e) { console.error(e); toast('Erro ao montar o PDF: ' + e.message); }
+}
+// parágrafo de abertura da análise, escrito a partir do que a verificação encontrou
+function anSugestaoSituacao() {
+  if (!anTemPPC()) return '';
+  const I = P.id, C = G.calc(P);
+  const forma = ({ integrada: 'na forma integrada', concomitante: 'na forma de concomitância externa', subsequente: 'na forma subsequente' })[I.forma] || '';
+  const curso = I.denominacao || 'curso de graduação';
+  const campus = I.campus ? ', do ' + (/^campus/i.test(I.campus) ? I.campus : 'Campus ' + I.campus) : '';
+  const tipo = I.tipo === 'reestruturacao' ? 'de reestruturação' : 'de implantação';
+  const res = G.resumoSecoes(ISS).filter(x => x.erros || x.avisos).sort((a, b) => (b.erros * 2 + b.avisos) - (a.erros * 2 + a.avisos));
+  const nE = ISS.filter(x => x.sev === 'erro').length, nA = ISS.filter(x => x.sev === 'aviso').length;
+  const nomes = res.slice(0, 3).map(x => x.nome.replace(/^[\d.]+\s*/, '').toLowerCase());
+  const lista = nomes.length > 1 ? nomes.slice(0, -1).join(', ') + ' e ' + nomes[nomes.length - 1] : nomes[0] || '';
+  const abertura = `Da leitura do projeto pedagógico ${tipo} do ${curso}${forma ? ', ' + forma : ''}${campus}, com carga horária total de ${G.fmtN(C.hTotal)} horas, verificou-se que o documento observa, em sua estrutura, as Orientações para elaboração dos projetos pedagógicos dos cursos da Educação Profissional Técnica de Nível Médio e as demais normas relacionadas neste parecer.`;
+  if (!nE && !nA) return abertura + ' Não foram identificados itens a ajustar na verificação realizada.';
+  const quanto = nE && nA ? `${nE} ${nE === 1 ? 'item pendente' : 'itens pendentes'} e ${nA} ${nA === 1 ? 'ponto a verificar' : 'pontos a verificar'}`
+    : nE ? `${nE} ${nE === 1 ? 'item pendente' : 'itens pendentes'}` : `${nA} ${nA === 1 ? 'ponto a verificar' : 'pontos a verificar'}`;
+  return abertura + ` Remanescem, contudo, ${quanto}${lista ? ', concentrados em ' + lista : ''}, relacionados um a um no quadro a seguir, cujo atendimento compete à coordenação do curso.`;
+}
+
+function anSalvarJson() {
+  if (!anTemPPC()) return toast('Abra um PPC para analisar.');
+  P.meta = Object.assign({}, P.meta, { versaoGerador: VERSAO, analiseEm: new Date().toISOString() });
+  baixar(`Analise-PPC-${slug()}.json`, JSON.stringify(P, null, 1));
+  AN.sujo = false; header();
+  toast('Análise salva no seu computador. Para continuar depois, use “Importar um novo PPC”.');
+}
+
+// ---- ações ----
 window.ACOES_ANALISE = function (a, t) {
   if (!a || !/^a[A-Z]|^ai[A-Z]/.test(a)) return false;
   const A = P && P.analise, si = +(t.dataset.s || 0), j = +(t.dataset.i || 0);
+  const S = A && A.secoes ? A.secoes[si] : null;
   switch (a) {
     case 'aAbrirJson': $('#fAbrir').click(); return true;
+    case 'aAbrirDoc': $('#fImportar').click(); return true;
     case 'aBranco': {
       modal('');
-      P = migrate(novo());
-      P.analise = { cabecalho: { titulo: 'PARECER', numero: '', orgao: 'Diretoria de Graduação – UFCIMG', processo: '', interessado: '', origem: '', reuniao: '', data: new Date().toISOString().slice(0,10), relatores: [], assunto: '' }, historico: '', situacao: '', conclusao: { voto: 'favoravel', texto: '' }, assinaturas: [], normas: [], secoes: [], mostrarCabecalho: true, mostrarHistorico: true, mostrarNormas: false, mostrarSituacao: true, mostrarAnalise: true, mostrarConclusao: true, mostrarAssinaturas: true, local: 'Belo Horizonte', meta: {} };
-      AN.pid = null; step = 'a_relatorio'; render();
-      toast('Parecer em branco. Preencha a identificação e os campos à mão.');
+      const vazio = migrate(G.novoProjeto()); G.hidratar(vazio);
+      vazio.analise = G.analiseSincroniza(vazio, null);
+      vazio.analise.secoes.forEach(x => { if (x.itens) x.itens.length = 0; if (x.tipo !== 'grupo') { x.situacao = ''; x.situacaoManual = true; x.alvo = ''; } });
+      vazio.analise.cabecalho.assunto = '';
+      anCarrega(vazio, '', true);
+      toast('Parecer em branco. Preencha a identificação e o quadro à mão.');
       return true;
     }
+    case 'aCmpLevar': {
+      if (!compararCom) return true;
+      const itens = G.analiseComparacao ? G.analiseComparacao(P, migrate(JSON.parse(JSON.stringify(compararCom)))) : [];
+      const TIT = 'Comparação com a versão anterior';
+      let gi = A.secoes.findIndex(x => x.tipo === 'grupo' && /compara/i.test(x.titulo || ''));
+      if (gi < 0) { A.secoes.push({ id: G.uid(), tipo: 'grupo', titulo: TIT, mostrar: true }); gi = A.secoes.length - 1; A.secoes.push({ id: G.uid(), tipo: 'item', k: '', num: '1', titulo: 'Alterações em relação à versão anterior', alvo: '', situacao: 'conforme', situacaoManual: true, texto: '', itens: [], mostrar: true }); }
+      const linha = A.secoes[gi + 1];
+      linha.itens = linha.itens.filter(x => x.editado && !/^cmp-/.test(x.chave || '')).concat(itens);
+      touch(true); go('a_relatorio');
+      toast('Itens da comparação levados para o parecer.');
+      return true;
+    }
+    case 'aTutPdf': tutorialParecerPDF(); return true;
     case 'aRetomar': { if (AN.salvo) { const o = AN.salvo; AN.salvo = null; anCarrega(o, '', true); toast('Análise retomada.'); } return true; }
-    case 'aDescartar': { AN.salvo = null; try { localStorage.removeItem(KEY + '-analise'); } catch (e) { } render(); return true; }
-    case 'aOutro': { P = migrate(novo()); AN.pid = null; AN.salvo = null; step = 'a_projeto'; render(); return true; }
+    case 'aDescartar': { AN.salvo = null; try { localStorage.removeItem(KEYS.analise); } catch (e) { } render(); return true; }
+    case 'aUsarAtual': { let o = null; try { o = JSON.parse(localStorage.getItem(KEYS.proponente) || 'null'); } catch (e) { } if (o) anCarrega(o, 'Área do professor'); return true; }
+    case 'aOutro': { P = migrate(G.novoProjeto()); G.hidratar(P); AN.pid = null; AN.salvo = null; compararCom = null; try { localStorage.removeItem(KEYS.analise); } catch (e) { } step = 'a_projeto'; touch(true); return true; }
+    case 'aSync': P.analise = G.analiseSincroniza(P, A); touch(true); toast('Verificação atualizada. O que você escreveu foi mantido.'); return true;
+    case 'aLimpar': { let n = 0; (A.secoes || []).forEach(s => { const q = s.itens.length; s.itens = s.itens.filter(x => x.estado !== 'resolvido'); n += q - s.itens.length; }); touch(true); toast(n ? `${n} item(ns) removido(s).` : 'Nenhum item resolvido para remover.'); return true; }
+    case 'aTog': { A[t.dataset.f] = !(A[t.dataset.f] !== false); touch(true); return true; }
+    case 'aTogItem': { const it = S.itens[j]; it.mostrar = it.mostrar === false; touch(true); return true; }
+    case 'aTogDet': { const it = S.itens[j]; it.det = !it.det; touch(true); return true; }
+    case 'aLinhaSob': A.secoes.splice(si + 1, 0, { id: G.uid(), tipo: 'item', k: '', num: '', titulo: 'Novo item', alvo: '', situacao: 'ajustar', situacaoManual: true, texto: '', itens: [], mostrar: true }); touch(true); return true;
+    case 'aLinhaAdd': A.secoes.push({ id: G.uid(), tipo: 'item', k: '', num: '', titulo: 'Novo item', alvo: '', situacao: 'ajustar', situacaoManual: true, texto: '', itens: [], mostrar: true }); touch(true); toast('Linha incluída no fim do quadro; use as setas para posicioná-la.'); return true;
+    case 'aGrupoAdd': A.secoes.push({ id: G.uid(), tipo: 'grupo', titulo: 'Novo grupo', mostrar: true }); touch(true); return true;
+    case 'aRelAdd': { const L = anRelatores(); L.push(''); A.cabecalho.relatores = L; touch(true); return true; }
+    case 'aRelRm': { const L = anRelatores(); L.splice(j, 1); A.cabecalho.relatores = L; touch(true); return true; }
+    case 'aNormaAdd': (A.normas = A.normas || []).push(''); touch(true); return true;
+    case 'aNormaRm': A.normas.splice(j, 1); touch(true); return true;
+    case 'aAssAdd': (A.assinaturas = A.assinaturas || []).push({ nome: '', cargo: '' }); touch(true); return true;
+    case 'aAssRm': A.assinaturas.splice(j, 1); touch(true); return true;
+    case 'aSecRm': A.secoes.splice(si, 1); touch(true); return true;
+    case 'aSecUp': [A.secoes[si - 1], A.secoes[si]] = [A.secoes[si], A.secoes[si - 1]]; touch(true); return true;
+    case 'aSecDn': [A.secoes[si + 1], A.secoes[si]] = [A.secoes[si], A.secoes[si + 1]]; touch(true); return true;
+    case 'aSecTog': S.mostrar = S.mostrar === false; touch(true); return true;
+    case 'aiAdd': S.itens.push({ id: G.uid(), chave: 'man-' + G.uid(), sev: 'obs', texto: '', detalhes: [], det: false, fonte: '', origem: 'manual', estado: 'aberto', editado: true, mostrar: true }); touch(true); return true;
+    case 'aiRm': S.itens.splice(j, 1); touch(true); return true;
+    case 'aiUp': [S.itens[j - 1], S.itens[j]] = [S.itens[j], S.itens[j - 1]]; touch(true); return true;
+    case 'aiDn': [S.itens[j + 1], S.itens[j]] = [S.itens[j], S.itens[j + 1]]; touch(true); return true;
+    case 'aDocx': anDocx(); return true;
     case 'aPdf': anPdf(); return true;
     case 'aSalvarJson': anSalvarJson(); return true;
-    case 'aSugSit': { if (P.analise) { P.analise.situacao = anSugestaoSituacao(); render(); } return true; }
-    case 'aRelAdd': { const L = anRelatores(); L.push(''); if (P.analise) P.analise.cabecalho.relatores = L; render(); return true; }
-    case 'aRelRm': { const L = anRelatores(); L.splice(j, 1); if (P.analise) P.analise.cabecalho.relatores = L; render(); return true; }
-    case 'aAssAdd': { if (!P.analise) return true; (P.analise.assinaturas = P.analise.assinaturas || []).push({ nome: '', cargo: '' }); render(); return true; }
-    case 'aAssRm': { if (P.analise && P.analise.assinaturas) { P.analise.assinaturas.splice(j, 1); render(); } return true; }
-    case 'aNuvemSalvar': anNuvemSalvar(); return true;
-    case 'aNuvemLista': AN.lista = null; render(); anLista(); return true;
-    case 'aNuvemAbrir': anNuvemAbrir(t.dataset.id); return true;
-    case 'aNuvemRm': { if (CO.B) CO.B.set('relatorias-grad/' + t.dataset.id, null).then(() => { toast('Análise removida do painel.'); anLista(); }); return true; }
-    case 'aEquipeRec': { if (CO.B) { CO.B.get('relatores').then(v => { AN.cadastrados = Object.values(v || {}).map(x => (x && x.nome) || '').filter(Boolean).sort((a, b) => a.localeCompare(b, 'pt')); render(); }); } return true; }
+    case 'aEquipeRec': { if (CO.B) { CO.B.get('relatores').then(v => { AN.cadastrados = Object.values(v || {}).map(x => (x && x.nome) || '').filter(Boolean).sort((a, b) => a.localeCompare(b, 'pt')); render(); }); } anLista && anLista(); return true; }
     case 'aEquipeAdd': {
       const nome = (document.getElementById('aEquipeNome') || {}).value || '';
       const email = (document.getElementById('aEquipeEmail') || {}).value || '';
@@ -6508,207 +6861,109 @@ window.ACOES_ANALISE = function (a, t) {
       if (!AN.membrosExtra) AN.membrosExtra = [];
       AN.membrosExtra.push({ nome: nome.trim(), email: email.trim(), cadastradoEm: Date.now() });
       if (P && P.analise) P.analise.membrosExtra = AN.membrosExtra;
-      render(); toast('Membro adicionado.'); return true;
+      touch(false); render(); toast('Membro adicionado à equipe da Câmara.');
+      return true;
     }
     case 'aEquipeRm': {
       const idx = parseInt(t.dataset.idx, 10);
       if (!isNaN(idx) && AN.membrosExtra && AN.membrosExtra[idx] !== undefined) {
         AN.membrosExtra.splice(idx, 1);
         if (P && P.analise) P.analise.membrosExtra = AN.membrosExtra;
-        render(); toast('Membro removido.');
+        touch(false); render(); toast('Membro removido.');
       }
       return true;
     }
+    case 'aEquipeRmParecer': {
+      const idx = parseInt(t.dataset.idx, 10);
+      if (!isNaN(idx) && Array.isArray(AN.membrosParecer) && AN.membrosParecer[idx] !== undefined) {
+        AN.membrosParecer.splice(idx, 1);
+        touch(false); render(); toast('Membro removido.');
+      }
+      return true;
+    }
+    case 'aSugSit': { A.situacao = anSugestaoSituacao(); A.mostrarSituacao = true; touch(true); toast('Parágrafo sugerido. Reescreva o que achar necessário.'); return true; }
     case 'aFecharSem': anZerar(); return true;
     case 'aFecharSalvar': anSalvarJson(); anZerar(); return true;
+    case 'aNuvemSalvar': anNuvemSalvar(); return true;
+    case 'aNuvemLista': AN.lista = null; render(); anLista(); return true;
+    case 'aNuvemAbrir': anNuvemAbrir(t.dataset.id); return true;
+    case 'aNuvemRm': if (anConfirma(t, 'Excluir')) CO.B.set('relatorias-grad/' + t.dataset.id, null).then(() => { toast('Análise removida do painel.'); anLista(); }); return true;
   }
   return false;
 };
-
-// CSS da Relatoria
+let anPend = null;
+function anConfirma(b, rot) {
+  const k = b.dataset.act + ':' + (b.dataset.s || '') + (b.dataset.i || '') + (b.dataset.id || '');
+  if (anPend === k) { anPend = null; return true; }
+  anPend = k; const o = b.textContent; b.textContent = 'Confirmar'; setTimeout(() => { anPend = null; if (b.isConnected) b.textContent = o; }, 4000); return false;
+}
+// edições que não passam por data-bind
+document.addEventListener('input', ev => {
+  const el = ev.target; if (!P || !P.analise) return;
+  if (el.classList && el.classList.contains('rte-body')) return; // tratado pelo engine RTE
+  const A = P.analise, b = el.dataset.bind || '';
+  if (b.startsWith('analise.secoes.')) {
+    const mi = b.match(/^analise\.secoes\.(\d+)\.itens\.(\d+)\./);
+    if (mi && A.secoes[+mi[1]] && A.secoes[+mi[1]].itens[+mi[2]]) A.secoes[+mi[1]].itens[+mi[2]].editado = true;
+    const ms = b.match(/^analise\.secoes\.(\d+)\.situacao$/);
+    if (ms && A.secoes[+ms[1]]) A.secoes[+ms[1]].situacaoManual = true;
+  }
+  if (el.dataset.adet) {
+    const [i, k] = el.dataset.adet.split(':').map(Number); const it = A.secoes[i] && A.secoes[i].itens[k];
+    if (it) { it.detalhes = el.value.split('\n').map(x => x.trim()).filter(Boolean); it.editado = true; touch(); }
+  }
+  if (el.dataset.anorma != null) { A.normas[+el.dataset.anorma] = el.value; touch(); }
+  if (el.dataset.arel != null) { const L = anRelatores(); L[+el.dataset.arel] = el.value; A.cabecalho.relatores = L; touch(); }
+  if (el.dataset.aass) { const [i, f] = el.dataset.aass.split(':'); if (A.assinaturas[+i]) { A.assinaturas[+i][f] = el.value; touch(); } }
+});
+document.addEventListener('change', ev => {
+  const el = ev.target;
+  if (el.hasAttribute && el.hasAttribute('data-arelcad') && el.value) { const L = anRelatores(); L.push(el.value); P.analise.cabecalho.relatores = L; touch(true); return; }
+  if (MODE === 'analise' && el.dataset.bind && /^analise\.secoes\.\d+\.(situacao|itens\.\d+\.sev)$/.test(el.dataset.bind)) render();
+});
 (() => {
   const st = document.createElement('style');
-  st.textContent = `.anchip{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:999px;background:#fdf1dc;color:#8a5a00;font-size:12px;font-weight:700;white-space:nowrap}`;
+  st.textContent = `.anchip{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:999px;background:#fdf1dc;color:#8a5a00;font-size:12px;font-weight:700;white-space:nowrap}
+.asec .arow{display:inline-flex;gap:2px}.asec.oculta{opacity:.5}
+.asit,.asev{width:auto;padding:5px 8px;font-size:12.5px;font-weight:700}
+.asit.e,.asev.erro{color:#b3261e}.asit.w,.asev.aviso{color:#8a5a00}.asit.o{color:#0f8f92}
+.aitem{border-top:1px solid var(--line);padding:8px 0 4px;margin-top:8px}
+.aitem.resolvido{opacity:.55}
+.card.fora,.aitem.fora{opacity:.45}
+ul.chk li.ok,ul.chk li.falta{display:flex;gap:8px;align-items:flex-start}
+ul.chk li .mk{font-weight:800;width:16px;flex:none;text-align:center}
+ul.chk li.ok .mk{color:#0f8f92}
+ul.chk li.falta .mk{color:#b3261e}
+ul.chk li.falta{color:var(--mut)}
+.card.ablk{border-left:5px solid var(--c);padding-left:15px}
+.card.ablk.foco{background:#f0fbfc;border:1px solid #9fd8de;border-left:5px solid var(--c);box-shadow:0 2px 10px rgba(14,116,144,.12)}
+.card.ablk.foco textarea{min-height:120px;background:#fff}
+.card.ablk .row h3{color:var(--c)}
+.card.ablk .row h3::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:8px;vertical-align:1px}
+.agrupo{background:#f1f5f9;padding:10px 12px!important}
+.anum{width:58px;text-align:center;font-weight:700}
+.aalvo{width:130px;font-size:12.5px}
+input.aink{width:auto;flex:none;margin:0 2px}
+.aitem textarea{min-height:0;resize:vertical}
+.adet{margin:4px 0 0 0}.adet summary{cursor:pointer;color:var(--mut);font-size:12px;padding:2px 0}
+.adet textarea{font-size:12.5px;margin-top:4px}
+.ck{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);white-space:nowrap}.ck input{width:auto}
+ul.chk{margin:4px 0 0;padding-left:18px}ul.chk li{margin:3px 0}
+@media (max-width:760px){.asec .row{flex-wrap:wrap}.asit,.asev{width:100%}}`;
   document.head.appendChild(st);
 })();
 
-// ---- Integrar ações da Relatoria ao handler de cliques ----
-document.addEventListener('click', ev => {
-  const t = ev.target.closest && ev.target.closest('[data-act]');
-  if (!t) return;
-  if (window.ACOES_ANALISE && ACOES_ANALISE(t.dataset.act, t)) { ev.preventDefault(); render(); }
-  if (t.dataset.act === 'aAbrirDoc') { ev.preventDefault(); $('#fImportar').click(); }
-});
+(() => { const st = document.createElement('style'); st.textContent = `#portao{position:fixed;inset:0;z-index:80;background:linear-gradient(160deg,#0b1f3a 0%,#123a5c 55%,#0f8f92 130%);display:flex;align-items:center;justify-content:center;padding:20px}
+#portao .pbox{background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.35);padding:30px 34px;max-width:470px;text-align:center}
+#portao .gbtn{display:inline-flex;align-items:center;gap:10px;font-size:15px;padding:11px 22px;background:#fff;color:#1f2937;border:1px solid #cbd5e1;box-shadow:0 1px 3px rgba(0,0,0,.12)}#portao .gbtn:hover{background:#f8fafc}
+.eqchip{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;flex:none;margin-left:8px;padding:2px 8px 2px 10px;border-radius:999px;background:#e0f2f1;color:#0b6b6d;font-size:12px;font-weight:700;cursor:pointer}
+.eqchip i,.eqp i,.eqaviso i{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;color:#fff;font-style:normal;font-size:9.5px;font-weight:700;border:2px solid #fff;margin-left:-4px}
+.eqp{display:inline-flex;margin-left:6px;vertical-align:middle}.eqp i{width:18px;height:18px;font-size:8.5px}
+.eqaviso{display:flex;gap:8px;align-items:center;background:#fff7e6;border:1px solid #f5d08a;color:#7a4b00;border-radius:8px;padding:6px 10px;font-size:12.5px;margin-bottom:10px}.eqaviso i{margin-left:0}
+.colab .t td{vertical-align:middle}`; document.head.appendChild(st); })();
+document.addEventListener('click', ev => { if (ev.target.closest('[data-act="colabAbrir"]')) { ev.preventDefault(); colabAbrir(); } });
+window.__PPC_APP = { get P() { return P; }, get CO() { return CO; }, planoDe: p => planoDe(p), colabAbrir: () => colabAbrir() };
 
-// ---- Integrar edições de campos da Relatoria ----
-document.addEventListener('input', ev => {
-  const el = ev.target;
-  if (!P || !P.analise) return;
-  const A = P.analise;
-  if (el.dataset.aass) { const [i, f] = el.dataset.aass.split(':'); if (A.assinaturas && A.assinaturas[+i]) { A.assinaturas[+i][f] = el.value; } }
-  if (el.dataset.arel != null) { const L = anRelatores(); L[+el.dataset.arel] = el.value; A.cabecalho.relatores = L; }
-});
-
-// ---- Mapa de views para o sistema de navegação ----
-window.VIEWS_EXTRA = {
-  a_painel: vAPainel,
-  a_equipe: vAEquipe,
-  a_projeto: vAProjeto,
-  a_relatorio: vARelatorio,
-  a_comparar: vAComparar,
-  a_gerar: vAProjeto,
-  sobre_relatoria: vASobreRelatoria
-};
-
-// ============================================================
-// ---------- Área do Relator: parecer sobre um PPC de graduação importado ----------
-// O relator importa o PPC (PDF, Word ou .json), o gerador confere contra as normas e monta um parecer prévio,
-// todo editável, no formato: identificação, histórico, situação identificada, análise (quadro), conclusão e voto.
-let MODO_RELATOR = false;
-function relNovo() {
-  const relNome = (typeof quemAgora === 'function' && quemAgora()) || (typeof CO !== 'undefined' && CO.user && CO.user.nome) || '';
-  const cursoNome = (P && P.id && P.id.curso) ? `Coordenação do Curso de ${P.id.curso}` : '';
-  return { relatores: [{ nome: relNome, funcao: 'Relator(a)' }], processo: '', interessado: cursoNome, instancia: 'Colegiado do Curso / Diretoria de Graduação', data: new Date().toISOString().slice(0, 10), historico: '', situacao: '', itens: [], voto: 'favoravel', votoTexto: '', obsFinal: '' };
-}
-function relPreencherSessao(forcarParecer) {
-  if (!P.parecer || typeof P.parecer !== 'object') P.parecer = relNovo();
-  const r = P.parecer;
-  ['relatores', 'itens'].forEach(k => { if (!Array.isArray(r[k])) r[k] = []; });
-  if (!r.relatores.length) r.relatores.push({ nome: '', funcao: 'Relator(a)' });
-  const relNome = (typeof quemAgora === 'function' && quemAgora()) || (typeof CO !== 'undefined' && CO.user && CO.user.nome) || '';
-  if (relNome && !r.relatores[0].nome.trim()) r.relatores[0].nome = relNome;
-  if (!r.data) r.data = new Date().toISOString().slice(0, 10);
-  if (!r.instancia.trim()) r.instancia = 'Colegiado do Curso / Diretoria de Graduação';
-  if (!r.interessado.trim() && P.id && P.id.curso) r.interessado = `Coordenação do Curso de ${P.id.curso}`;
-  const temPPC = !!(P.id && (P.id.curso || (P.disciplinas && P.disciplinas.length)));
-  if (temPPC) {
-    if (!r.historico.trim()) {
-      const tipoTxt = P.id.tipo === 'reestruturacao' ? 'reestruturação' : 'implantação';
-      const campusTxt = P.id.campus ? `, Campus ${P.id.campus}` : '';
-      r.historico = `Submete-se à apreciação o Projeto Pedagógico do Curso de ${P.id.curso || '(curso não informado)'}${campusTxt}, referente à proposta de ${tipoTxt}${P.id.versao ? ' (versão ' + P.id.versao + ')' : ''}, instruído conforme a Instrução Normativa DIRGRAD nº 01/2023.`;
-    }
-    if (forcarParecer || !r.itens.length) relAtualizar(true);
-    if (!r.situacao.trim()) r.situacao = relSugereSituacao();
-  }
-  return r;
-}
-const REL = () => relPreencherSessao(false);
-const REL_VOTOS = [['favoravel', 'Favorável à aprovação'], ['ressalvas', 'Favorável à aprovação, com as alterações indicadas'], ['diligencia', 'Retorno à comissão para as alterações indicadas (diligência)'], ['desfavoravel', 'Desfavorável à aprovação']];
-function relSugereSituacao() {
-  const I = P.id, C = G.calc(P), e = ISS.filter(i => i.sev === 'erro'), w = ISS.length - e.length;
-  const sec = G.resumoSecoes(ISS).filter(r => r.issues.length).sort((a, b) => b.issues.length - a.issues.length).slice(0, 4).map(r => r.nome);
-  return `Trata-se do Projeto Pedagógico do Curso de ${I.curso || '(curso não informado)'}${I.campus ? ', Campus ' + I.campus : ''}, ${I.tipo === 'reestruturacao' ? 'em reestruturação' : 'para implantação'}, com ${P.disciplinas.filter(d => d.nome).length} disciplinas distribuídas em ${C.nP} períodos. A conferência automática com as normas institucionais e nacionais apontou ${e.length} pendência(s) e ${w} aviso(s)${sec.length ? ', concentrados em: ' + sec.join('; ') : ''}. A análise do mérito segue no quadro abaixo.`;
-}
-function relAtualizar(manter) {
-  const r = P.parecer || (P.parecer = relNovo()), velhos = manter ? (r.itens || []).filter(x => x.manual) : [];
-  const auto = [];
-  G.resumoSecoes(ISS).filter(s => s.issues.length).forEach(s => s.issues.forEach(i => auto.push({ id: G.uid(), incl: i.sev === 'erro', grupo: s.nome, item: s.nome, obs: i.msg, sit: i.sev === 'erro' ? 'Não atende' : 'Verificar', alterar: '', manual: false })));
-  r.itens = auto.concat(velhos);
-  if (!r.situacao.trim()) r.situacao = relSugereSituacao();
-}
-function vRelator() {
-  const r = relPreencherSessao(false), I = P.id, temPPC = !!(I.curso || P.disciplinas.length);
-  const nE = ISS.filter(i => i.sev === 'erro').length;
-  const txt = (k, rot, ph, rows) => `<label class="f"><span>${rot}</span><textarea data-rel="${k}" rows="${rows || 3}" placeholder="${h(ph || '')}">${h(r[k] || '')}</textarea></label>`;
-  const lin = (it, i) => `<tr class="${it.incl ? '' : 'relfora'}">
-    <td style="text-align:center"><input type="checkbox" data-reli="${i}" data-rk="incl"${it.incl ? ' checked' : ''} title="Incluir no parecer" style="width:auto"></td>
-    <td><input data-reli="${i}" data-rk="item" value="${h(it.item)}"></td>
-    <td><textarea data-reli="${i}" data-rk="obs" rows="2">${h(it.obs)}</textarea></td>
-    <td><select data-reli="${i}" data-rk="sit">${['Atende', 'Atende parcialmente', 'Não atende', 'Verificar'].map(o => `<option${it.sit === o ? ' selected' : ''}>${o}</option>`).join('')}</select></td>
-    <td><textarea data-reli="${i}" data-rk="alterar" rows="2" placeholder="o que alterar no PPC">${h(it.alterar)}</textarea></td>
-    <td style="white-space:nowrap"><button class="sm ghost" data-relact="sobe" data-i="${i}" title="Subir">↑</button><button class="sm ghost" data-relact="del" data-i="${i}" title="Remover">✕</button></td></tr>`;
-  return `<h2>Área do Relator</h2>
-  <p class="lead">Para o relator que analisa um PPC de graduação recebido. Importe o PPC (PDF ou Word, no formato da IN DIRGRAD nº 01/2023) ou abra o arquivo <b>.json</b> do projeto; o gerador confere o projeto contra as normas e monta um <b>parecer prévio</b>, que você completa e ajusta item a item. O parecer é gravado junto com o projeto (botão <b>Salvar</b>).</p>
-  <div class="card"><h3>PPC em análise</h3>
-    ${temPPC ? `<p><b>${h(I.curso || '(curso não informado)')}</b>${I.campus ? ' · Campus ' + h(I.campus) : ''} · ${P.disciplinas.length} disciplina(s) · <span style="color:${nE ? 'var(--err)' : 'var(--ok)'}">${nE} pendência(s)</span>, ${ISS.length - nE} aviso(s) · <a href="#" data-step="validar">ver atribuições e pendências</a></p>` : '<p class="muted">Nenhum PPC carregado.</p>'}
-    <div class="row" style="gap:8px"><button class="pri" data-relact="importar">Importar PPC (PDF ou Word)</button><button data-relact="abrir">Abrir projeto (.json)</button>${temPPC ? '<button data-relact="comentado">PPC comentado (PDF)</button>' : ''}</div></div>
-  <div class="card"><h3>Identificação do parecer</h3><div class="grid">
-    <label class="f"><span>Processo</span><input data-rel="processo" value="${h(r.processo)}" placeholder="Nº do processo SEI"></label>
-    <label class="f"><span>Interessado</span><input data-rel="interessado" value="${h(r.interessado)}" placeholder="Ex.: Coordenação do Curso de …"></label>
-    <label class="f"><span>Instância</span><input data-rel="instancia" value="${h(r.instancia)}"></label>
-    <label class="f"><span>Data</span><input type="date" data-rel="data" value="${h(r.data)}"></label></div>
-    <div class="flabel" style="margin-top:8px">Relatores</div>
-    ${r.relatores.map((x, i) => `<div class="row" style="gap:6px;margin-bottom:4px"><input data-relr="${i}" data-rk="nome" value="${h(x.nome)}" placeholder="Nome" style="flex:2"><input data-relr="${i}" data-rk="funcao" value="${h(x.funcao)}" placeholder="Função" style="flex:1"><button class="sm ghost" data-relact="delr" data-i="${i}">✕</button></div>`).join('')}
-    <button class="sm" data-relact="addr">+ Relator</button></div>
-  <div class="card"><h3>Histórico e situação identificada</h3>
-    ${txt('historico', 'Histórico', 'Como o processo chegou até aqui: datas, versões, reuniões.', 3)}
-    ${txt('situacao', 'Situação identificada', 'Parágrafo de abertura da análise do mérito.', 4)}
-    <button class="sm" data-relact="sugere">Sugerir texto da situação</button></div>
-  <div class="card"><div class="row"><h3 style="flex:1">Análise do mérito <span class="muted" style="font-weight:400">${r.itens.filter(x => x.incl).length} de ${r.itens.length} item(ns) no parecer</span></h3>
-    <button class="sm" data-relact="atualizar" title="Roda a conferência de novo; mantém os itens que você criou">Atualizar com a verificação</button><button class="sm" data-relact="addi">+ Item</button></div>
-    ${r.itens.length ? `<div class="rolax"><table class="t"><thead><tr><th style="width:44px">No parecer</th><th style="width:170px">Item</th><th>Observação</th><th style="width:140px">Situação</th><th style="width:220px">Item a alterar</th><th style="width:70px"></th></tr></thead><tbody>${r.itens.map(lin).join('')}</tbody></table></div>`
-      : '<p class="muted">Clique em <b>Atualizar com a verificação</b> para trazer as pendências do PPC como itens do parecer. Pendências entram marcadas; avisos entram desmarcados, para você decidir.</p>'}</div>
-  <div class="card"><h3>Conclusão e voto</h3>
-    <label class="f"><span>Voto</span><select data-rel="voto">${REL_VOTOS.map(([v, t]) => `<option value="${v}"${r.voto === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
-    ${txt('votoTexto', 'Texto do voto (opcional)', 'Em branco, o gerador escreve o voto a partir da opção acima.', 3)}
-    ${txt('obsFinal', 'Observações finais (opcional)', '', 2)}</div>
-  <div class="row" style="gap:8px"><button class="pri" data-relact="pdf">Gerar o parecer em PDF</button><button data-act="gJson">Salvar projeto com o parecer (.json)</button></div>`;
-}
-function relVotoTexto(r) {
-  if ((r.votoTexto || '').trim()) return r.votoTexto;
-  const c = `o Projeto Pedagógico do Curso de ${P.id.curso || '(curso)'}`;
-  return { favoravel: `Diante do exposto, o(a) relator(a) é favorável à aprovação d${c}.`, ressalvas: `Diante do exposto, o(a) relator(a) é favorável à aprovação d${c}, condicionada às alterações indicadas no quadro de análise.`, diligencia: `Diante do exposto, o(a) relator(a) recomenda o retorno d${c} à comissão de elaboração para as alterações indicadas no quadro de análise, antes de nova apreciação.`, desfavoravel: `Diante do exposto, o(a) relator(a) é desfavorável à aprovação d${c}.` }[r.voto] || '';
-}
-function relPDF() {
-  const r = REL(), I = P.id, its = r.itens.filter(x => x.incl);
-  const p = t => String(t || '').split('\n').filter(x => x.trim()).map(x => `<p>${h(x)}</p>`).join('');
-  const data = r.data ? new Date(r.data + 'T12:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
-  const corpo = `<h1>Parecer sobre o Projeto Pedagógico do Curso de ${h(I.curso || '(curso)')}</h1>
-    <table class="id"><tbody>
-      <tr><th>Processo</th><td>${h(r.processo || '—')}</td></tr><tr><th>Interessado</th><td>${h(r.interessado || '—')}</td></tr>
-      <tr><th>Curso</th><td>${h(I.curso || '—')}${I.grau ? ' (' + h(I.grau) + ')' : ''}${I.campus ? ' – Campus ' + h(I.campus) : ''}</td></tr>
-      <tr><th>Instância</th><td>${h(r.instancia || '—')}</td></tr>
-      <tr><th>Relator(es)</th><td>${r.relatores.filter(x => x.nome).map(x => h(x.nome) + (x.funcao ? ' – ' + h(x.funcao) : '')).join('<br>') || '—'}</td></tr></tbody></table>
-    ${r.historico.trim() ? `<h2>1. Histórico</h2>${p(r.historico)}` : ''}
-    <h2>${r.historico.trim() ? 2 : 1}. Análise do mérito</h2>${p(r.situacao)}
-    ${its.length ? `<table class="q"><thead><tr><th style="width:4%">Nº</th><th style="width:18%">Item</th><th>Observação</th><th style="width:14%">Situação</th><th style="width:24%">Item a alterar</th></tr></thead><tbody>${its.map((x, i) => `<tr><td class="c">${i + 1}</td><td>${h(x.item)}</td><td>${h(x.obs)}</td><td class="c">${h(x.sit)}</td><td>${h(x.alterar)}</td></tr>`).join('')}</tbody></table>` : ''}
-    <h2>${r.historico.trim() ? 3 : 2}. Voto</h2>${p(relVotoTexto(r))}${p(r.obsFinal)}
-    <p class="dt">${h(I.cidade || 'Belo Horizonte')}${data ? ', ' + data : ''}.</p>
-    ${r.relatores.filter(x => x.nome).map(x => `<div class="ass"><div class="ln"></div>${h(x.nome)}${x.funcao ? '<br><span>' + h(x.funcao) + '</span>' : ''}</div>`).join('')}`;
-  const css = `h1{font-size:14pt;text-align:center;margin:0 0 12pt}h2{font-size:11.5pt;margin:14pt 0 6pt;break-after:avoid}p{text-align:justify;margin:0 0 6pt;line-height:1.4}
-    table{border-collapse:collapse;width:100%;font-size:9pt;margin:4pt 0 10pt}table.id th{width:24%;text-align:left;background:#f1f5f7}th,td{border:0.5pt solid #c9d3da;padding:3pt 5pt;vertical-align:top}table.q th{background:#e8eef2}.c{text-align:center}
-    .dt{text-align:right;margin-top:16pt}.ass{width:60%;margin:30pt auto 0;text-align:center;font-size:10pt;break-inside:avoid}.ass .ln{border-top:0.6pt solid #000;margin-bottom:3pt}.ass span{color:#475569;font-size:9pt}`;
-  try {
-    abrirPrevia(PPC_PDF.documento({ titulo: nomeBase('Parecer'), corpo, css, cab: `Projeto Pedagógico do Curso de ${I.curso || 'Curso'}`, logo: (I.logo && I.logo.dataURL) || (window.PPC_LOGO && PPC_LOGO.dataURL) || '', rodape: ['Parecer do relator – gerado na Área do Relator do Gerador de PPC da UFCIMG'] }), 'Parecer do relator', '', nomeBase('Parecer'));
-  } catch (e) { console.error(e); toast('Erro ao montar o parecer: ' + e.message); }
-}
-document.addEventListener('input', ev => {
-  const el = ev.target; if (!el.dataset) return;
-  if (el.dataset.rel) { REL()[el.dataset.rel] = el.value; touch(); return; }
-  if (el.dataset.reli != null && el.dataset.rk && el.dataset.rk !== 'incl') { const it = REL().itens[+el.dataset.reli]; if (it) { it[el.dataset.rk] = el.value; touch(); } return; }
-  if (el.dataset.relr != null) { const x = REL().relatores[+el.dataset.relr]; if (x) { x[el.dataset.rk] = el.value; touch(); } }
-});
-document.addEventListener('change', ev => {
-  const el = ev.target; if (!el.dataset) return;
-  if (el.dataset.reli != null && el.dataset.rk === 'incl') { const it = REL().itens[+el.dataset.reli]; if (it) { it.incl = el.checked; touch(true); } }
-  if (el.dataset.rel === 'voto') touch(true);
-});
-document.addEventListener('click', ev => {
-  const b = ev.target.closest && ev.target.closest('[data-relact]'); if (!b) return;
-  ev.preventDefault(); const a = b.dataset.relact, i = +b.dataset.i, r = REL();
-  if (a === 'importar') return trocarProjeto(() => { MODO_RELATOR = true; $('#fImportar').click(); }, 'importar um PPC para parecer');
-  if (a === 'abrir') return trocarProjeto(() => { MODO_RELATOR = true; $('#fAbrir').click(); }, 'abrir um projeto para parecer');
-  if (a === 'comentado') return window.PPC_COMENTADO_ABRIR && PPC_COMENTADO_ABRIR();
-  if (a === 'addr') r.relatores.push({ nome: '', funcao: 'Relator(a)' });
-  if (a === 'delr') r.relatores.splice(i, 1);
-  if (a === 'sugere') r.situacao = relSugereSituacao();
-  if (a === 'atualizar') { relAtualizar(true); toast('Parecer atualizado com a verificação. Os itens criados à mão foram mantidos.'); }
-  if (a === 'addi') r.itens.push({ id: G.uid(), incl: true, grupo: '', item: '', obs: '', sit: 'Não atende', alterar: '', manual: true });
-  if (a === 'del') r.itens.splice(i, 1);
-  if (a === 'sobe' && i > 0) { const t = r.itens[i]; r.itens[i] = r.itens[i - 1]; r.itens[i - 1] = t; }
-  if (a === 'pdf') return relPDF();
-  touch(true);
-});
-
-// início: sempre em branco; rascunho anterior guardado para retomar
-(() => {
-  let ant = null; try { const s = localStorage.getItem(KEY); if (s) { const o = JSON.parse(s); if (o && o.meta && o.meta.formato === 'ppc-grad') ant = migrate(o); } } catch (e) { }
-  const tem = ant && (ant.id.curso || ant.disciplinas.length || ant.eixos.length || Object.values(ant.textos).some(t => String(t || '').trim()));
-  if (tem) { RASCUNHO = ant; try { localStorage.setItem(KEY_ANT, JSON.stringify(Object.assign({}, ant, { id: Object.assign({}, ant.id, { logo: null }) }))); } catch (e) { } }
-  else { try { const r = localStorage.getItem(KEY_ANT); if (r) RASCUNHO = migrate(JSON.parse(r)); } catch (e) { } }
-  P = novo(); try { localStorage.removeItem(KEY); } catch (e) { }
-})();
-window.__PPCG_APP = { get P() { return P; }, get CO() { return CO; }, planoDe: p => planoDe(p), colabAbrir: () => colabAbrir() };
 render();
 })();
 
